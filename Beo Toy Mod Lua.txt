@@ -2984,14 +2984,13 @@ do
                 }),
             }, st)
 
-            make("Frame", {
+            local dot = make("Frame", {
                 Size = UDim2.new(0, 8, 0, 8),
                 Position = UDim2.new(0, 16, 0.5, 0),
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundColor3 = THEME.accent,
                 ZIndex = 202,
             }, pill)
-            local dot = pill:FindFirstChildOfClass("Frame")
             make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
 
             make("TextLabel", {
@@ -3224,10 +3223,19 @@ do
             end
         end))
 
-        -- Keybind Toggle (RightShift)
+        -- Keybind Toggle (RightShift hoặc KeyPicker tuỳ chỉnh)
         table.insert(Library._conns, UserInputService.InputBegan:Connect(function(inp, gpe)
-            if gpe then return end
-            if inp.KeyCode == Library.ToggleKeybind then
+            if gpe or inp.UserInputType ~= Enum.UserInputType.Keyboard then return end
+            local kb = Library.ToggleKeybind
+            local matched = false
+            if typeof(kb) == "EnumItem" then
+                matched = (inp.KeyCode == kb)
+            elseif type(kb) == "table" and kb.Value then
+                matched = (inp.KeyCode.Name == tostring(kb.Value))
+            elseif type(kb) == "string" then
+                matched = (inp.KeyCode.Name == kb)
+            end
+            if matched then
                 Library:Toggle()
             end
         end))
@@ -3410,6 +3418,49 @@ do
                     }, card)
                     local obj = { TextLabel = lbl }
                     function obj:SetText(t) lbl.Text = stripRich(t) end
+                    function obj:AddKeyPicker(kpId, kpOpts)
+                        kpOpts = kpOpts or {}
+                        local keyName = tostring(kpOpts.Default or "RightShift")
+                        local kp = { Value = keyName, Type = "KeyPicker" }
+                        local badge = make("TextButton", {
+                            Size = UDim2.new(0, 96, 0, 22),
+                            Position = UDim2.new(1, 0, 0.5, 0),
+                            AnchorPoint = Vector2.new(1, 0.5),
+                            BackgroundColor3 = THEME.cardAlt,
+                            Text = keyName,
+                            Font = Enum.Font.GothamSemibold,
+                            TextSize = 11,
+                            TextColor3 = THEME.accent,
+                            ZIndex = 14,
+                        }, lbl)
+                        make("UICorner", { CornerRadius = UDim.new(0, 7) }, badge)
+                        make("UIStroke", { Color = THEME.border, Transparency = 0.4, Thickness = 1 }, badge)
+                        local listening = false
+                        badge.MouseButton1Click:Connect(function()
+                            if listening then return end
+                            listening = true
+                            badge.Text = "..."
+                            local conn
+                            conn = UserInputService.InputBegan:Connect(function(inp, gpe)
+                                if inp.UserInputType == Enum.UserInputType.Keyboard and inp.KeyCode ~= Enum.KeyCode.Unknown then
+                                    kp.Value = inp.KeyCode.Name
+                                    badge.Text = kp.Value
+                                    listening = false
+                                    if conn then conn:Disconnect() end
+                                end
+                            end)
+                        end)
+                        function kp:GetState() return false end
+                        function kp:SetValue(v)
+                            if type(v) == "table" then v = v[1] end
+                            if v then
+                                kp.Value = tostring(v)
+                                badge.Text = kp.Value
+                            end
+                        end
+                        Library.Options[kpId] = kp
+                        return kp
+                    end
                     return obj
                 end
 
@@ -3417,7 +3468,7 @@ do
                     bOpts = bOpts or {}
                     local b = make("TextButton", {
                         Size = UDim2.new(1, 0, 0, 34),
-                        BackgroundColor3 = THEME.cardAlt,
+                        BackgroundColor3 = bOpts.Risky and Color3.fromRGB(136, 19, 55) or THEME.cardAlt,
                         BackgroundTransparency = 0.15,
                         Text = stripRich(bOpts.Text or "Button"),
                         Font = Enum.Font.GothamSemibold,
@@ -9093,17 +9144,16 @@ do
         end)
         table.insert(actionBtns, btnStop)
 
-        local btnCollapse = makeDockBtn("−", 30, Color3.fromRGB(30, 41, 59), Color3.fromRGB(148, 163, 184), function()
+        local btnCollapse
+        btnCollapse = makeDockBtn("−", 30, Color3.fromRGB(30, 41, 59), Color3.fromRGB(148, 163, 184), function()
             dockExpanded = not dockExpanded
             for _, ab in ipairs(actionBtns) do
                 ab.Visible = dockExpanded
             end
             dock.Size = dockExpanded and UDim2.new(0, 252, 0, 46) or UDim2.new(0, 46, 0, 46)
-        end)
-        btnCollapse.TextSize = 16
-        btnCollapse.MouseButton1Click:Connect(function()
             btnCollapse.Text = dockExpanded and "−" or "☰"
         end)
+        btnCollapse.TextSize = 16
 
         EmoteWheel.floatingBtn = dock
 
