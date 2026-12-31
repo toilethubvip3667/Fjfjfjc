@@ -2852,84 +2852,944 @@ function NetOps.notifyFallback(title, text, duration)
     end)
 end
 
--- UIライブラリ読み込み（Pastefy優先＋失敗時はObsidian公式GitHubへ自動フォールバック）
+-- ============================================================================
+-- BéoGlass UI — Tự build 100%, không dùng Obsidian / Pastefy
+-- Phong cách iPhone Control Center × Cyber Tech Glassmorphism
+-- ============================================================================
 local UI, Library = nil, nil
 do
-    local function tryLoadUrl(url)
-        local okGet, body = pcall(function() return game:HttpGet(url) end)
-        if not okGet or type(body) ~= "string" or #body == 0 then
-            return nil, "Lỗi HttpGet (" .. url .. "): " .. tostring(body)
-        end
-        local chunk, compileErr = loadstring(body)
-        if not chunk then
-            return nil, "Lỗi biên dịch loadstring (" .. url .. "): " .. tostring(compileErr)
-        end
-        local okRun, res = pcall(chunk)
-        if not okRun or type(res) ~= "table" then
-            return nil, "Lỗi thực thi (" .. url .. "): " .. tostring(res)
-        end
-        return res, nil
+    local TweenService = game:GetService("TweenService")
+    local UserInputService = game:GetService("UserInputService")
+    local CoreGui = nil
+    pcall(function() CoreGui = game:GetService("CoreGui") end)
+
+    local function stripRich(str)
+        str = tostring(str or "")
+        return (str:gsub("<[^>]->", ""))
     end
 
-    local loadedUI, errPastefy = tryLoadUrl("https://pastefy.app/wpF0Wy5i/raw")
-    if loadedUI and type(loadedUI.CreateWindow) == "function" and type(loadedUI.Library) == "table" then
-        UI = loadedUI
-        Library = loadedUI.Library
-    else
-        warn("[ToyBox] Không tải được giao diện Pastefy, chuyển sang phương án dự phòng:", errPastefy)
-        local lib, errGit = tryLoadUrl("https://raw.githubusercontent.com/uhfork/Obsidian/refs/heads/main/Library.lua")
-        if not lib then
-            warn("[ToyBox] Không tải được Obsidian (uhfork), chuyển sang phương án dự phòng:", errGit)
-            lib, errGit = tryLoadUrl("https://raw.githubusercontent.com/deividcomsono/Obsidian/main/Library.lua")
+    local function getGuiParent()
+        if type(gethui) == "function" then
+            local ok, res = pcall(gethui)
+            if ok and res then return res end
         end
-        if not lib then
-            local msg = "Không thể tải thư viện giao diện. Hãy kiểm tra kết nối mạng hoặc VPN."
-            warn("[ToyBox] " .. msg .. " | " .. tostring(errPastefy) .. " | " .. tostring(errGit))
-            NetOps.notifyFallback(Cfg.MODEL_TITLE, msg, 6)
-            return
+        if CoreGui then return CoreGui end
+        return Svc.Players.LocalPlayer:WaitForChild("PlayerGui")
+    end
+
+    local function tween(obj, dur, props, style)
+        local ok, tw = pcall(function()
+            return TweenService:Create(obj, TweenInfo.new(dur, style or Enum.EasingStyle.Quart, Enum.EasingDirection.Out), props)
+        end)
+        if ok and tw then tw:Play() end
+    end
+
+    local function make(cls, props, parent)
+        local inst = Instance.new(cls)
+        if props then
+            for k, v in pairs(props) do
+                pcall(function() inst[k] = v end)
+            end
         end
-        if lib.Scheme then
-            lib.Scheme.BackgroundColor = Color3.fromRGB(15, 15, 15)
-            lib.Scheme.MainColor       = Color3.fromRGB(25, 25, 25)
-            lib.Scheme.AccentColor     = Color3.fromRGB(255, 255, 255)
-            lib.Scheme.OutlineColor    = Color3.fromRGB(70, 70, 70)
-            lib.Scheme.FontColor       = Color3.fromRGB(255, 255, 255)
-            pcall(function() lib.Scheme.Font = Font.fromEnum(Enum.Font.Code) end)
-        end
-        Library = lib
-        UI = { Library = lib, Toggles = lib.Toggles, Options = lib.Options, Window = nil }
-        function UI:Notify(title, description, duration)
-            pcall(function()
-                lib:Notify({ Title = title or Cfg.MODEL_TITLE, Description = description or "", Time = duration or 3 })
+        if parent then inst.Parent = parent end
+        return inst
+    end
+
+    local THEME = {
+        bg         = Color3.fromRGB(10, 14, 24),
+        surface    = Color3.fromRGB(18, 24, 38),
+        card       = Color3.fromRGB(22, 30, 48),
+        cardAlt    = Color3.fromRGB(30, 40, 62),
+        border     = Color3.fromRGB(72, 96, 138),
+        accent     = Color3.fromRGB(56, 189, 248),
+        accentAlt  = Color3.fromRGB(129, 140, 248),
+        success    = Color3.fromRGB(52, 211, 153),
+        danger     = Color3.fromRGB(244, 63, 94),
+        text       = Color3.fromRGB(241, 245, 249),
+        textMuted  = Color3.fromRGB(148, 163, 184),
+        switchOff  = Color3.fromRGB(51, 65, 85),
+    }
+
+    Library = {
+        Toggles = {},
+        Options = {},
+        Toggled = true,
+        ToggleKeybind = Enum.KeyCode.RightShift,
+        Scheme = {
+            BackgroundColor = THEME.bg,
+            MainColor       = THEME.surface,
+            AccentColor     = THEME.accent,
+            OutlineColor    = THEME.border,
+            FontColor       = THEME.text,
+            Font            = Enum.Font.GothamMedium,
+        },
+        ScreenGui = nil,
+        _conns = {},
+        _mainFrame = nil,
+    }
+
+    local sg = make("ScreenGui", {
+        Name = "BeoGlassUI",
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+        DisplayOrder = 100,
+    }, getGuiParent())
+    Library.ScreenGui = sg
+
+    -- Dynamic Island Notification Container (top-center)
+    local notifHolder = make("Frame", {
+        Name = "DynamicIslandNotifs",
+        Size = UDim2.new(0, 340, 0, 240),
+        Position = UDim2.new(0.5, 0, 0, 14),
+        AnchorPoint = Vector2.new(0.5, 0),
+        BackgroundTransparency = 1,
+        ZIndex = 200,
+    }, sg)
+    make("UIListLayout", {
+        FillDirection = Enum.FillDirection.Vertical,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        VerticalAlignment = Enum.VerticalAlignment.Top,
+        Padding = UDim.new(0, 8),
+    }, notifHolder)
+
+    UI = {
+        Library = Library,
+        Toggles = Library.Toggles,
+        Options = Library.Options,
+        Window = nil,
+    }
+
+    function UI:Notify(title, description, duration)
+        pcall(function()
+            local dur = tonumber(duration) or 3
+            local pill = make("Frame", {
+                Size = UDim2.new(0, 120, 0, 48),
+                BackgroundColor3 = Color3.fromRGB(8, 12, 22),
+                BackgroundTransparency = 0.08,
+                ClipsDescendants = true,
+                ZIndex = 201,
+            }, notifHolder)
+            make("UICorner", { CornerRadius = UDim.new(0, 24) }, pill)
+            local st = make("UIStroke", {
+                Color = THEME.accent,
+                Thickness = 1.4,
+                Transparency = 0.3,
+            }, pill)
+            make("UIGradient", {
+                Color = ColorSequence.new({
+                    ColorSequenceKeypoint.new(0, THEME.accent),
+                    ColorSequenceKeypoint.new(0.5, THEME.accentAlt),
+                    ColorSequenceKeypoint.new(1, THEME.accent),
+                }),
+            }, st)
+
+            make("Frame", {
+                Size = UDim2.new(0, 8, 0, 8),
+                Position = UDim2.new(0, 16, 0.5, 0),
+                AnchorPoint = Vector2.new(0, 0.5),
+                BackgroundColor3 = THEME.accent,
+                ZIndex = 202,
+            }, pill)
+            local dot = pill:FindFirstChildOfClass("Frame")
+            make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+
+            make("TextLabel", {
+                Size = UDim2.new(1, -44, 0, 18),
+                Position = UDim2.new(0, 34, 0, 7),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.GothamBold,
+                TextSize = 12,
+                TextColor3 = THEME.text,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                Text = stripRich(title or Cfg.MODEL_TITLE),
+                ZIndex = 202,
+            }, pill)
+
+            make("TextLabel", {
+                Size = UDim2.new(1, -44, 0, 18),
+                Position = UDim2.new(0, 34, 0, 23),
+                BackgroundTransparency = 1,
+                Font = Enum.Font.Gotham,
+                TextSize = 11,
+                TextColor3 = THEME.textMuted,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
+                Text = stripRich(description or ""),
+                ZIndex = 202,
+            }, pill)
+
+            tween(pill, 0.28, { Size = UDim2.new(0, 320, 0, 48) }, Enum.EasingStyle.Back)
+            task.delay(dur, function()
+                if pill and pill.Parent then
+                    tween(pill, 0.22, { Size = UDim2.new(0, 60, 0, 0), BackgroundTransparency = 1 })
+                    task.wait(0.24)
+                    pcall(function() pill:Destroy() end)
+                end
             end)
-        end
-        function UI:CreateWindow(opts)
-            opts = opts or {}
-            local w = lib:CreateWindow({
-                Title = opts.Title or "<b>BÉO TOY MOD</b>",
-                Footer = opts.Footer or "<b>Nhấn RightShift để mở/đóng</b>",
-                Icon = opts.Icon,
-                ToggleKeybind = opts.ToggleKeybind or Enum.KeyCode.RightShift,
-                Center = opts.Center ~= false,
-                AutoShow = opts.AutoShow ~= false,
-                CornerRadius = opts.CornerRadius or 6,
-                NotifySide = opts.NotifySide or "Right",
-                ShowCustomCursor = false,
-                EnableCompacting = false,
-            })
-            self.Window = w
-            return w
-        end
-        function UI:Finalize()
-            if lib.UpdateColorsUsingRegistry then pcall(function() lib:UpdateColorsUsingRegistry() end) end
-        end
-        function UI:Unload()
-            pcall(function()
-                if lib.Unload then lib:Unload()
-                elseif lib.Destroy then lib:Destroy() end
-            end)
+        end)
+    end
+
+    function Library:Toggle(forceState)
+        if not Library._mainFrame then return end
+        local nextState = (forceState ~= nil) and forceState or (not Library.Toggled)
+        Library.Toggled = nextState
+        if nextState then
+            Library._mainFrame.Visible = true
+            Library._mainFrame.Size = Library._targetSize or UDim2.new(0, 690, 0, 450)
+        else
+            Library._mainFrame.Visible = false
         end
     end
+
+    function UI:CreateWindow(opts)
+        opts = opts or {}
+        if opts.ToggleKeybind then
+            Library.ToggleKeybind = opts.ToggleKeybind
+        end
+
+        local targetW, targetH = 690, 456
+        Library._targetSize = UDim2.new(0, targetW, 0, targetH)
+
+        -- Main Frosted Glass Window
+        local main = make("Frame", {
+            Name = "MainWindow",
+            Size = Library._targetSize,
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundColor3 = THEME.bg,
+            BackgroundTransparency = 0.08,
+            Active = true,
+            Visible = opts.AutoShow ~= false,
+            ClipsDescendants = true,
+            ZIndex = 10,
+        }, sg)
+        Library._mainFrame = main
+        Library.Toggled = main.Visible
+
+        make("UICorner", { CornerRadius = UDim.new(0, 22) }, main)
+        local mainStroke = make("UIStroke", {
+            Color = Color3.new(1, 1, 1),
+            Thickness = 1.6,
+            Transparency = 0.32,
+        }, main)
+        make("UIGradient", {
+            Rotation = 35,
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, THEME.accent),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(56, 72, 102)),
+                ColorSequenceKeypoint.new(1, THEME.accentAlt),
+            }),
+        }, mainStroke)
+
+        -- Subtle top glass glow
+        make("Frame", {
+            Size = UDim2.new(1, 0, 0, 120),
+            BackgroundColor3 = THEME.accent,
+            BackgroundTransparency = 0.94,
+            BorderSizePixel = 0,
+            ZIndex = 10,
+        }, main)
+
+        -- Responsive UIScale for iPhone / Android / Desktop
+        local uiScale = make("UIScale", { Scale = 1 }, main)
+        local function updateScale()
+            local cam = Svc.Workspace.CurrentCamera
+            if not cam then return end
+            local vp = cam.ViewportSize
+            local sx = (vp.X - 24) / targetW
+            local sy = (vp.Y - 90) / targetH
+            uiScale.Scale = math.clamp(math.min(1, sx, sy), 0.54, 1)
+        end
+        updateScale()
+        if Svc.Workspace.CurrentCamera then
+            table.insert(Library._conns, Svc.Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale))
+        end
+
+        -- Header (Dynamic Island Style + Drag Handle)
+        local header = make("Frame", {
+            Name = "Header",
+            Size = UDim2.new(1, 0, 0, 52),
+            BackgroundColor3 = THEME.surface,
+            BackgroundTransparency = 0.35,
+            BorderSizePixel = 0,
+            ZIndex = 12,
+        }, main)
+        make("Frame", {
+            Size = UDim2.new(1, 0, 0, 1),
+            Position = UDim2.new(0, 0, 1, -1),
+            BackgroundColor3 = THEME.border,
+            BackgroundTransparency = 0.55,
+            BorderSizePixel = 0,
+            ZIndex = 12,
+        }, header)
+
+        -- Dynamic Island title pill
+        local island = make("Frame", {
+            Size = UDim2.new(0, 260, 0, 32),
+            Position = UDim2.new(0, 16, 0.5, 0),
+            AnchorPoint = Vector2.new(0, 0.5),
+            BackgroundColor3 = Color3.fromRGB(6, 10, 18),
+            BackgroundTransparency = 0.1,
+            ZIndex = 13,
+        }, header)
+        make("UICorner", { CornerRadius = UDim.new(1, 0) }, island)
+        make("UIStroke", { Color = THEME.accent, Transparency = 0.55, Thickness = 1 }, island)
+
+        local statusDot = make("Frame", {
+            Size = UDim2.new(0, 9, 0, 9),
+            Position = UDim2.new(0, 13, 0.5, 0),
+            AnchorPoint = Vector2.new(0, 0.5),
+            BackgroundColor3 = THEME.success,
+            ZIndex = 14,
+        }, island)
+        make("UICorner", { CornerRadius = UDim.new(1, 0) }, statusDot)
+
+        make("TextLabel", {
+            Size = UDim2.new(1, -40, 1, 0),
+            Position = UDim2.new(0, 30, 0, 0),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBold,
+            TextSize = 13,
+            TextColor3 = THEME.text,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            Text = stripRich(opts.Title or "BÉO HUB OS"),
+            ZIndex = 14,
+        }, island)
+
+        -- Right status badge + iOS circular controls
+        make("TextLabel", {
+            Size = UDim2.new(0, 200, 0, 24),
+            Position = UDim2.new(1, -96, 0.5, 0),
+            AnchorPoint = Vector2.new(1, 0.5),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            TextColor3 = THEME.textMuted,
+            TextXAlignment = Enum.TextXAlignment.Right,
+            Text = "RightShift • Glass OS",
+            ZIndex = 13,
+        }, header)
+
+        local btnMin = make("TextButton", {
+            Size = UDim2.new(0, 28, 0, 28),
+            Position = UDim2.new(1, -54, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundColor3 = THEME.cardAlt,
+            Text = "−",
+            Font = Enum.Font.GothamBold,
+            TextSize = 16,
+            TextColor3 = THEME.text,
+            ZIndex = 14,
+        }, header)
+        make("UICorner", { CornerRadius = UDim.new(1, 0) }, btnMin)
+
+        local btnClose = make("TextButton", {
+            Size = UDim2.new(0, 28, 0, 28),
+            Position = UDim2.new(1, -22, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundColor3 = THEME.danger,
+            BackgroundTransparency = 0.2,
+            Text = "×",
+            Font = Enum.Font.GothamBold,
+            TextSize = 17,
+            TextColor3 = Color3.new(1, 1, 1),
+            ZIndex = 14,
+        }, header)
+        make("UICorner", { CornerRadius = UDim.new(1, 0) }, btnClose)
+
+        btnMin.MouseButton1Click:Connect(function() Library:Toggle(false) end)
+        btnClose.MouseButton1Click:Connect(function() Library:Toggle(false) end)
+
+        -- Smooth Dragging (mouse + touch)
+        local dragging, dragStart, startPos = false, nil, nil
+        header.InputBegan:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = inp.Position
+                startPos = main.Position
+            end
+        end)
+        table.insert(Library._conns, UserInputService.InputChanged:Connect(function(inp)
+            if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+                local delta = inp.Position - dragStart
+                main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end))
+        table.insert(Library._conns, UserInputService.InputEnded:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                dragging = false
+            end
+        end))
+
+        -- Keybind Toggle (RightShift)
+        table.insert(Library._conns, UserInputService.InputBegan:Connect(function(inp, gpe)
+            if gpe then return end
+            if inp.KeyCode == Library.ToggleKeybind then
+                Library:Toggle()
+            end
+        end))
+
+        -- iOS Segmented Pill Tab Bar
+        local tabBar = make("ScrollingFrame", {
+            Name = "TabBar",
+            Size = UDim2.new(1, -28, 0, 40),
+            Position = UDim2.new(0, 14, 0, 62),
+            BackgroundColor3 = Color3.fromRGB(13, 18, 30),
+            BackgroundTransparency = 0.25,
+            BorderSizePixel = 0,
+            ScrollBarThickness = 0,
+            ScrollingDirection = Enum.ScrollingDirection.X,
+            AutomaticCanvasSize = Enum.AutomaticSize.X,
+            CanvasSize = UDim2.new(0, 0, 0, 0),
+            ZIndex = 12,
+        }, main)
+        make("UICorner", { CornerRadius = UDim.new(0, 14) }, tabBar)
+        make("UIStroke", { Color = THEME.border, Transparency = 0.6, Thickness = 1 }, tabBar)
+        make("UIListLayout", {
+            FillDirection = Enum.FillDirection.Horizontal,
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            Padding = UDim.new(0, 6),
+        }, tabBar)
+        make("UIPadding", {
+            PaddingLeft = UDim.new(0, 6),
+            PaddingRight = UDim.new(0, 6),
+        }, tabBar)
+
+        -- Page container
+        local pageArea = make("Frame", {
+            Name = "PageArea",
+            Size = UDim2.new(1, -28, 1, -124),
+            Position = UDim2.new(0, 14, 0, 110),
+            BackgroundTransparency = 1,
+            ZIndex = 11,
+        }, main)
+
+        local windowObj = {
+            MainFrame = main,
+            _tabs = {},
+            _activeTab = nil,
+        }
+
+        local function selectTab(tabData)
+            for _, td in ipairs(windowObj._tabs) do
+                local isActive = (td == tabData)
+                td.page.Visible = isActive
+                tween(td.btn, 0.18, {
+                    BackgroundColor3 = isActive and THEME.accent or Color3.fromRGB(0, 0, 0),
+                    BackgroundTransparency = isActive and 0.08 or 1,
+                    TextColor3 = isActive and Color3.fromRGB(8, 12, 20) or THEME.textMuted,
+                })
+            end
+            windowObj._activeTab = tabData
+        end
+
+        function windowObj:AddTab(name, _icon, _desc)
+            local cleanName = stripRich(name)
+            local btn = make("TextButton", {
+                Size = UDim2.new(0, math.max(92, #cleanName * 8 + 26), 0, 30),
+                BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+                BackgroundTransparency = 1,
+                Text = cleanName,
+                Font = Enum.Font.GothamSemibold,
+                TextSize = 12,
+                TextColor3 = THEME.textMuted,
+                AutoButtonColor = false,
+                ZIndex = 13,
+            }, tabBar)
+            make("UICorner", { CornerRadius = UDim.new(0, 10) }, btn)
+
+            local page = make("Frame", {
+                Size = UDim2.new(1, 0, 1, 0),
+                BackgroundTransparency = 1,
+                Visible = false,
+                ZIndex = 11,
+            }, pageArea)
+
+            local leftCol = make("ScrollingFrame", {
+                Size = UDim2.new(0.5, -6, 1, 0),
+                Position = UDim2.new(0, 0, 0, 0),
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                ScrollBarThickness = 3,
+                ScrollBarImageColor3 = THEME.border,
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                CanvasSize = UDim2.new(0, 0, 0, 0),
+                ZIndex = 11,
+            }, page)
+            make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, leftCol)
+
+            local rightCol = make("ScrollingFrame", {
+                Size = UDim2.new(0.5, -6, 1, 0),
+                Position = UDim2.new(0.5, 6, 0, 0),
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                ScrollBarThickness = 3,
+                ScrollBarImageColor3 = THEME.border,
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                CanvasSize = UDim2.new(0, 0, 0, 0),
+                ZIndex = 11,
+            }, page)
+            make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, rightCol)
+
+            local tabData = { btn = btn, page = page }
+            table.insert(windowObj._tabs, tabData)
+            btn.MouseButton1Click:Connect(function() selectTab(tabData) end)
+            if #windowObj._tabs == 1 then selectTab(tabData) end
+
+            local function createGroupbox(parentCol, gTitle)
+                local card = make("Frame", {
+                    Size = UDim2.new(1, -2, 0, 44),
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundColor3 = THEME.card,
+                    BackgroundTransparency = 0.22,
+                    ZIndex = 12,
+                }, parentCol)
+                make("UICorner", { CornerRadius = UDim.new(0, 16) }, card)
+                make("UIStroke", { Color = THEME.border, Transparency = 0.55, Thickness = 1 }, card)
+                make("UIPadding", {
+                    PaddingTop = UDim.new(0, 10),
+                    PaddingBottom = UDim.new(0, 12),
+                    PaddingLeft = UDim.new(0, 12),
+                    PaddingRight = UDim.new(0, 12),
+                }, card)
+                make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, card)
+
+                -- Section header with cyan indicator dot
+                local hRow = make("Frame", {
+                    Size = UDim2.new(1, 0, 0, 20),
+                    BackgroundTransparency = 1,
+                    ZIndex = 13,
+                }, card)
+                local dot = make("Frame", {
+                    Size = UDim2.new(0, 6, 0, 6),
+                    Position = UDim2.new(0, 0, 0.5, 0),
+                    AnchorPoint = Vector2.new(0, 0.5),
+                    BackgroundColor3 = THEME.accent,
+                    ZIndex = 13,
+                }, hRow)
+                make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+                make("TextLabel", {
+                    Size = UDim2.new(1, -14, 1, 0),
+                    Position = UDim2.new(0, 12, 0, 0),
+                    BackgroundTransparency = 1,
+                    Font = Enum.Font.GothamBold,
+                    TextSize = 11,
+                    TextColor3 = THEME.accent,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    Text = string.upper(stripRich(gTitle)),
+                    ZIndex = 13,
+                }, hRow)
+
+                local group = {}
+
+                function group:AddDivider()
+                    make("Frame", {
+                        Size = UDim2.new(1, 0, 0, 1),
+                        BackgroundColor3 = THEME.border,
+                        BackgroundTransparency = 0.6,
+                        BorderSizePixel = 0,
+                        ZIndex = 13,
+                    }, card)
+                end
+
+                function group:AddLabel(text, doesWrap)
+                    local lbl = make("TextLabel", {
+                        Size = UDim2.new(1, 0, 0, 18),
+                        AutomaticSize = doesWrap and Enum.AutomaticSize.Y or Enum.AutomaticSize.None,
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.Gotham,
+                        TextSize = 12,
+                        TextColor3 = THEME.textMuted,
+                        TextWrapped = doesWrap ~= false,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        Text = stripRich(text),
+                        ZIndex = 13,
+                    }, card)
+                    local obj = { TextLabel = lbl }
+                    function obj:SetText(t) lbl.Text = stripRich(t) end
+                    return obj
+                end
+
+                function group:AddButton(bOpts)
+                    bOpts = bOpts or {}
+                    local b = make("TextButton", {
+                        Size = UDim2.new(1, 0, 0, 34),
+                        BackgroundColor3 = THEME.cardAlt,
+                        BackgroundTransparency = 0.15,
+                        Text = stripRich(bOpts.Text or "Button"),
+                        Font = Enum.Font.GothamSemibold,
+                        TextSize = 12,
+                        TextColor3 = THEME.text,
+                        AutoButtonColor = false,
+                        ZIndex = 13,
+                    }, card)
+                    make("UICorner", { CornerRadius = UDim.new(0, 11) }, b)
+                    local bs = make("UIStroke", { Color = THEME.border, Transparency = 0.45, Thickness = 1 }, b)
+                    b.MouseEnter:Connect(function()
+                        tween(b, 0.14, { BackgroundColor3 = Color3.fromRGB(36, 52, 82) })
+                        tween(bs, 0.14, { Color = THEME.accent, Transparency = 0.25 })
+                    end)
+                    b.MouseLeave:Connect(function()
+                        tween(b, 0.14, { BackgroundColor3 = THEME.cardAlt })
+                        tween(bs, 0.14, { Color = THEME.border, Transparency = 0.45 })
+                    end)
+                    b.MouseButton1Click:Connect(function()
+                        tween(b, 0.08, { BackgroundColor3 = THEME.accent })
+                        task.delay(0.1, function()
+                            tween(b, 0.16, { BackgroundColor3 = THEME.cardAlt })
+                        end)
+                        if type(bOpts.Func) == "function" then
+                            task.spawn(bOpts.Func)
+                        end
+                    end)
+                    local obj = { Button = b }
+                    function obj:AddButton(subOpts)
+                        return group:AddButton(subOpts)
+                    end
+                    return obj
+                end
+
+                function group:AddToggle(id, tOpts)
+                    tOpts = tOpts or {}
+                    local val = (tOpts.Default == true)
+                    local row = make("TextButton", {
+                        Size = UDim2.new(1, 0, 0, 30),
+                        BackgroundTransparency = 1,
+                        Text = "",
+                        AutoButtonColor = false,
+                        ZIndex = 13,
+                    }, card)
+                    make("TextLabel", {
+                        Size = UDim2.new(1, -56, 1, 0),
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.GothamMedium,
+                        TextSize = 12,
+                        TextColor3 = THEME.text,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                        Text = stripRich(tOpts.Text or id),
+                        ZIndex = 13,
+                    }, row)
+
+                    -- Authentic iOS Capsule Toggle Switch
+                    local pill = make("Frame", {
+                        Size = UDim2.new(0, 44, 0, 24),
+                        Position = UDim2.new(1, 0, 0.5, 0),
+                        AnchorPoint = Vector2.new(1, 0.5),
+                        BackgroundColor3 = val and THEME.accent or THEME.switchOff,
+                        ZIndex = 13,
+                    }, row)
+                    make("UICorner", { CornerRadius = UDim.new(1, 0) }, pill)
+                    local knob = make("Frame", {
+                        Size = UDim2.new(0, 18, 0, 18),
+                        Position = val and UDim2.new(1, -3, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+                        AnchorPoint = val and Vector2.new(1, 0.5) or Vector2.new(0, 0.5),
+                        BackgroundColor3 = Color3.new(1, 1, 1),
+                        ZIndex = 14,
+                    }, pill)
+                    make("UICorner", { CornerRadius = UDim.new(1, 0) }, knob)
+
+                    local callbacks = {}
+                    if type(tOpts.Callback) == "function" then table.insert(callbacks, tOpts.Callback) end
+
+                    local toggleObj = { Value = val, Type = "Toggle" }
+                    local function render()
+                        tween(pill, 0.16, { BackgroundColor3 = toggleObj.Value and THEME.accent or THEME.switchOff })
+                        tween(knob, 0.16, {
+                            Position = toggleObj.Value and UDim2.new(1, -3, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+                            AnchorPoint = toggleObj.Value and Vector2.new(1, 0.5) or Vector2.new(0, 0.5),
+                        })
+                    end
+                    function toggleObj:SetValue(nv, silent)
+                        toggleObj.Value = (nv == true)
+                        render()
+                        if not silent then
+                            for _, cb in ipairs(callbacks) do
+                                pcall(cb, toggleObj.Value)
+                            end
+                        end
+                    end
+                    function toggleObj:OnChanged(fn)
+                        if type(fn) == "function" then table.insert(callbacks, fn) end
+                    end
+                    function toggleObj:AddKeyPicker(kpId, kpOpts)
+                        local kp = { Value = (kpOpts and kpOpts.Default) or "None" }
+                        Library.Options[kpId] = kp
+                        return kp
+                    end
+
+                    row.MouseButton1Click:Connect(function()
+                        toggleObj:SetValue(not toggleObj.Value)
+                    end)
+                    Library.Toggles[id] = toggleObj
+                    if val and type(tOpts.Callback) == "function" then
+                        task.defer(function() pcall(tOpts.Callback, true) end)
+                    end
+                    return toggleObj
+                end
+
+                function group:AddSlider(id, sOpts)
+                    sOpts = sOpts or {}
+                    local minV = tonumber(sOpts.Min) or 0
+                    local maxV = tonumber(sOpts.Max) or 100
+                    local rounding = tonumber(sOpts.Rounding) or 0
+                    local val = math.clamp(tonumber(sOpts.Default) or minV, minV, maxV)
+
+                    local wrap = make("Frame", {
+                        Size = UDim2.new(1, 0, 0, 44),
+                        BackgroundTransparency = 1,
+                        ZIndex = 13,
+                    }, card)
+                    make("TextLabel", {
+                        Size = UDim2.new(0.7, 0, 0, 18),
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.GothamMedium,
+                        TextSize = 12,
+                        TextColor3 = THEME.text,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        Text = stripRich(sOpts.Text or id),
+                        ZIndex = 13,
+                    }, wrap)
+                    local valLbl = make("TextLabel", {
+                        Size = UDim2.new(0.3, 0, 0, 18),
+                        Position = UDim2.new(1, 0, 0, 0),
+                        AnchorPoint = Vector2.new(1, 0),
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.GothamBold,
+                        TextSize = 12,
+                        TextColor3 = THEME.accent,
+                        TextXAlignment = Enum.TextXAlignment.Right,
+                        Text = tostring(val) .. (sOpts.Suffix or ""),
+                        ZIndex = 13,
+                    }, wrap)
+
+                    local track = make("Frame", {
+                        Size = UDim2.new(1, 0, 0, 12),
+                        Position = UDim2.new(0, 0, 0, 26),
+                        BackgroundColor3 = THEME.switchOff,
+                        ZIndex = 13,
+                    }, wrap)
+                    make("UICorner", { CornerRadius = UDim.new(1, 0) }, track)
+                    local fill = make("Frame", {
+                        Size = UDim2.new(math.max(0.01, (val - minV) / math.max(0.0001, maxV - minV)), 0, 1, 0),
+                        BackgroundColor3 = THEME.accent,
+                        ZIndex = 14,
+                    }, track)
+                    make("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
+
+                    local sObj = { Value = val, Type = "Slider" }
+                    local callbacks = {}
+                    if type(sOpts.Callback) == "function" then table.insert(callbacks, sOpts.Callback) end
+
+                    local function applyVal(nv, silent)
+                        local mult = 10 ^ rounding
+                        nv = math.floor(math.clamp(nv, minV, maxV) * mult + 0.5) / mult
+                        sObj.Value = nv
+                        local ratio = (nv - minV) / math.max(0.0001, maxV - minV)
+                        fill.Size = UDim2.new(math.clamp(ratio, 0, 1), 0, 1, 0)
+                        valLbl.Text = tostring(nv) .. (sOpts.Suffix or "")
+                        if not silent then
+                            for _, cb in ipairs(callbacks) do pcall(cb, nv) end
+                        end
+                    end
+                    function sObj:SetValue(nv, silent) applyVal(tonumber(nv) or minV, silent) end
+                    function sObj:OnChanged(fn) if type(fn) == "function" then table.insert(callbacks, fn) end end
+
+                    local sliding = false
+                    local function updateFromInput(posX)
+                        local rel = math.clamp((posX - track.AbsolutePosition.X) / math.max(1, track.AbsoluteSize.X), 0, 1)
+                        applyVal(minV + rel * (maxV - minV))
+                    end
+                    track.InputBegan:Connect(function(inp)
+                        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                            sliding = true
+                            updateFromInput(inp.Position.X)
+                        end
+                    end)
+                    table.insert(Library._conns, UserInputService.InputChanged:Connect(function(inp)
+                        if sliding and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+                            updateFromInput(inp.Position.X)
+                        end
+                    end))
+                    table.insert(Library._conns, UserInputService.InputEnded:Connect(function(inp)
+                        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                            sliding = false
+                        end
+                    end))
+
+                    Library.Options[id] = sObj
+                    return sObj
+                end
+
+                function group:AddDropdown(id, dOpts)
+                    dOpts = dOpts or {}
+                    local values = dOpts.Values or {}
+                    local isMulti = dOpts.Multi == true
+                    local selected = isMulti and {} or (values[tonumber(dOpts.Default) or 1] or dOpts.Default or "")
+                    local open = false
+                    local callbacks = {}
+                    if type(dOpts.Callback) == "function" then table.insert(callbacks, dOpts.Callback) end
+
+                    local wrap = make("Frame", {
+                        Size = UDim2.new(1, 0, 0, 34),
+                        AutomaticSize = Enum.AutomaticSize.Y,
+                        BackgroundTransparency = 1,
+                        ZIndex = 13,
+                    }, card)
+                    make("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, wrap)
+
+                    local headerBtn = make("TextButton", {
+                        Size = UDim2.new(1, 0, 0, 34),
+                        BackgroundColor3 = THEME.cardAlt,
+                        BackgroundTransparency = 0.15,
+                        Text = "",
+                        AutoButtonColor = false,
+                        ZIndex = 13,
+                    }, wrap)
+                    make("UICorner", { CornerRadius = UDim.new(0, 11) }, headerBtn)
+                    make("UIStroke", { Color = THEME.border, Transparency = 0.5, Thickness = 1 }, headerBtn)
+
+                    local hLbl = make("TextLabel", {
+                        Size = UDim2.new(1, -28, 1, 0),
+                        Position = UDim2.new(0, 10, 0, 0),
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.GothamMedium,
+                        TextSize = 12,
+                        TextColor3 = THEME.text,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                        ZIndex = 14,
+                    }, headerBtn)
+                    local arrow = make("TextLabel", {
+                        Size = UDim2.new(0, 20, 1, 0),
+                        Position = UDim2.new(1, -6, 0, 0),
+                        AnchorPoint = Vector2.new(1, 0),
+                        BackgroundTransparency = 1,
+                        Font = Enum.Font.GothamBold,
+                        TextSize = 12,
+                        TextColor3 = THEME.accent,
+                        Text = "▾",
+                        ZIndex = 14,
+                    }, headerBtn)
+
+                    local listFrame = make("Frame", {
+                        Size = UDim2.new(1, 0, 0, 0),
+                        AutomaticSize = Enum.AutomaticSize.Y,
+                        BackgroundColor3 = Color3.fromRGB(14, 20, 33),
+                        Visible = false,
+                        ZIndex = 15,
+                    }, wrap)
+                    make("UICorner", { CornerRadius = UDim.new(0, 10) }, listFrame)
+                    make("UIStroke", { Color = THEME.accent, Transparency = 0.65, Thickness = 1 }, listFrame)
+                    make("UIListLayout", { Padding = UDim.new(0, 2) }, listFrame)
+                    make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 4) }, listFrame)
+
+                    local dObj = { Value = selected, Type = "Dropdown" }
+                    local function updateHeader()
+                        local prefix = stripRich(dOpts.Text or id) .. ": "
+                        if isMulti then
+                            local cnt = 0
+                            for _, v in pairs(dObj.Value) do if v then cnt = cnt + 1 end end
+                            hLbl.Text = prefix .. (cnt > 0 and (cnt .. " đã chọn") or "Không")
+                        else
+                            hLbl.Text = prefix .. tostring(dObj.Value or "-")
+                        end
+                    end
+
+                    local function rebuildItems()
+                        for _, ch in ipairs(listFrame:GetChildren()) do
+                            if ch:IsA("TextButton") then ch:Destroy() end
+                        end
+                        for _, v in ipairs(values) do
+                            local sv = tostring(v)
+                            local isSel = isMulti and (dObj.Value[v] == true) or (dObj.Value == v)
+                            local it = make("TextButton", {
+                                Size = UDim2.new(1, 0, 0, 26),
+                                BackgroundColor3 = isSel and THEME.accent or Color3.fromRGB(0, 0, 0),
+                                BackgroundTransparency = isSel and 0.8 or 1,
+                                Text = (isSel and "✓ " or "   ") .. sv,
+                                Font = Enum.Font.GothamMedium,
+                                TextSize = 11,
+                                TextColor3 = isSel and THEME.accent or THEME.text,
+                                TextXAlignment = Enum.TextXAlignment.Left,
+                                ZIndex = 16,
+                            }, listFrame)
+                            make("UICorner", { CornerRadius = UDim.new(0, 7) }, it)
+                            it.MouseButton1Click:Connect(function()
+                                if isMulti then
+                                    dObj.Value[v] = not dObj.Value[v]
+                                else
+                                    dObj.Value = v
+                                    open = false
+                                    listFrame.Visible = false
+                                    arrow.Text = "▾"
+                                end
+                                updateHeader()
+                                rebuildItems()
+                                for _, cb in ipairs(callbacks) do pcall(cb, dObj.Value) end
+                            end)
+                        end
+                    end
+
+                    function dObj:SetValues(newVals)
+                        values = newVals or {}
+                        rebuildItems()
+                    end
+                    function dObj:SetValue(nv, silent)
+                        dObj.Value = nv
+                        updateHeader()
+                        rebuildItems()
+                        if not silent then
+                            for _, cb in ipairs(callbacks) do pcall(cb, dObj.Value) end
+                        end
+                    end
+                    function dObj:OnChanged(fn) if type(fn) == "function" then table.insert(callbacks, fn) end end
+
+                    headerBtn.MouseButton1Click:Connect(function()
+                        open = not open
+                        listFrame.Visible = open
+                        arrow.Text = open and "▴" or "▾"
+                    end)
+                    updateHeader()
+                    rebuildItems()
+                    Library.Options[id] = dObj
+                    return dObj
+                end
+
+                return group
+            end
+
+            local tabApi = {}
+            function tabApi:AddLeftGroupbox(title, _icon)
+                return createGroupbox(leftCol, title)
+            end
+            function tabApi:AddRightGroupbox(title, _icon)
+                return createGroupbox(rightCol, title)
+            end
+            return tabApi
+        end
+
+        self.Window = windowObj
+        return windowObj
+    end
+
+    function UI:Finalize()
+        -- Đã hoàn tất dựng giao diện BéoGlass UI
+    end
+
+    function UI:Unload()
+        for _, c in ipairs(Library._conns) do
+            pcall(function() c:Disconnect() end)
+        end
+        table.clear(Library._conns)
+        if sg and sg.Parent then
+            pcall(function() sg:Destroy() end)
+        end
+    end
+
     shared.Library = Library
 end
 
@@ -7879,37 +8739,154 @@ do
         local model = Instance.new("Model")
         model.Name = "PreviewRig"
         model.Parent = parentWorld
+
+        -- Humanoid giúp ViewportFrame hiển thị Shirt / Pants / BodyColors của avatar
+        local hum = Instance.new("Humanoid")
+        hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+        hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+        hum.NameOcclusion = Enum.NameOcclusion.NoOcclusion
+        hum.Parent = model
+
+        local char = Player.Character
         local defs = {
-            { name = "Torso",     size = Vector3.new(2, 2, 1),   color = Color3.fromRGB(37, 99, 235),  cf = CFrame.new(0, 0, 0) },
+            { name = "Torso",     size = Vector3.new(2, 2, 1),       color = Color3.fromRGB(37, 99, 235),  cf = CFrame.new(0, 0, 0) },
             { name = "Head",      size = Vector3.new(1.2, 1.2, 1.2), color = Color3.fromRGB(250, 204, 21), cf = CFrame.new(0, 1.5, 0) },
-            { name = "Left Arm",  size = Vector3.new(1, 2, 1),   color = Color3.fromRGB(253, 224, 71), cf = CFrame.new(-1.5, 0, 0) },
-            { name = "Right Arm", size = Vector3.new(1, 2, 1),   color = Color3.fromRGB(253, 224, 71), cf = CFrame.new(1.5, 0, 0) },
-            { name = "Left Leg",  size = Vector3.new(1, 2, 1),   color = Color3.fromRGB(22, 163, 74),  cf = CFrame.new(-0.5, -2, 0) },
-            { name = "Right Leg", size = Vector3.new(1, 2, 1),   color = Color3.fromRGB(22, 163, 74),  cf = CFrame.new(0.5, -2, 0) },
+            { name = "Left Arm",  size = Vector3.new(1, 2, 1),       color = Color3.fromRGB(253, 224, 71), cf = CFrame.new(-1.5, 0, 0) },
+            { name = "Right Arm", size = Vector3.new(1, 2, 1),       color = Color3.fromRGB(253, 224, 71), cf = CFrame.new(1.5, 0, 0) },
+            { name = "Left Leg",  size = Vector3.new(1, 2, 1),       color = Color3.fromRGB(22, 163, 74),  cf = CFrame.new(-0.5, -2, 0) },
+            { name = "Right Leg", size = Vector3.new(1, 2, 1),       color = Color3.fromRGB(22, 163, 74),  cf = CFrame.new(0.5, -2, 0) },
         }
+
         local parts = {}
-        for _, d in ipairs(defs) do
-            local p = Instance.new("Part")
-            p.Name = d.name
-            p.Size = d.size
-            p.Color = d.color
-            p.Material = Enum.Material.SmoothPlastic
+        local accessories = {}
+
+        local function stripVisualPart(p)
+            for _, ch in ipairs(p:GetChildren()) do
+                if ch:IsA("Script") or ch:IsA("LocalScript") or ch:IsA("Motor6D") or ch:IsA("Weld") or ch:IsA("WeldConstraint") or ch:IsA("Attachment") or ch:IsA("Sound") or ch:IsA("BodyMover") or ch:IsA("Constraint") then
+                    pcall(function() ch:Destroy() end)
+                end
+            end
             p.Anchored = true
             p.CanCollide = false
-            p.CFrame = d.cf
-            p.Parent = model
+            p.Massless = true
+        end
+
+        -- Sao chép BodyColors, Shirt, Pants, ShirtGraphic từ nhân vật của bản thân
+        if char then
+            for _, ch in ipairs(char:GetChildren()) do
+                if ch:IsA("BodyColors") or ch:IsA("Shirt") or ch:IsA("Pants") or ch:IsA("ShirtGraphic") then
+                    pcall(function()
+                        local c = ch:Clone()
+                        c.Parent = model
+                    end)
+                end
+            end
+        end
+
+        for _, d in ipairs(defs) do
+            local p = nil
+            if char then
+                local src = char:FindFirstChild(d.name)
+                if src and src:IsA("BasePart") then
+                    pcall(function()
+                        local cloned = src:Clone()
+                        stripVisualPart(cloned)
+                        cloned.CFrame = d.cf
+                        cloned.Parent = model
+                        p = cloned
+                    end)
+                end
+            end
+            if not p then
+                p = Instance.new("Part")
+                p.Name = d.name
+                p.Size = d.size
+                p.Color = d.color
+                p.Material = Enum.Material.SmoothPlastic
+                p.Anchored = true
+                p.CanCollide = false
+                p.CFrame = d.cf
+                p.Parent = model
+                if d.name == "Head" then
+                    local face = Instance.new("Decal")
+                    face.Face = Enum.NormalId.Front
+                    face.Texture = "rbxasset://textures/face.png"
+                    face.Parent = p
+                    -- Copy face/color nếu là R15
+                    if char then
+                        local srcHead = char:FindFirstChild("Head")
+                        if srcHead and srcHead:IsA("BasePart") then
+                            p.Color = srcHead.Color
+                            local srcFace = srcHead:FindFirstChildOfClass("Decal")
+                            if srcFace then face.Texture = srcFace.Texture end
+                        end
+                    end
+                elseif char then
+                    -- Map màu cơ bản cho R15 -> R6 fallback
+                    local bc = char:FindFirstChildOfClass("BodyColors")
+                    if bc then
+                        if d.name == "Torso" then p.Color = bc.TorsoColor3
+                        elseif d.name == "Left Arm" then p.Color = bc.LeftArmColor3
+                        elseif d.name == "Right Arm" then p.Color = bc.RightArmColor3
+                        elseif d.name == "Left Leg" then p.Color = bc.LeftLegColor3
+                        elseif d.name == "Right Leg" then p.Color = bc.RightLegColor3
+                        end
+                    end
+                end
+            end
             parts[d.name] = p
         end
-        -- Face decal đơn giản cho đầu
-        local face = Instance.new("Decal")
-        face.Face = Enum.NormalId.Front
-        face.Texture = "rbxasset://textures/face.png"
-        face.Parent = parts["Head"]
-        return parts
+
+        -- Sao chép phụ kiện (tóc, mũ, kính...) và lưu offset tương đối theo bộ phận gắn
+        if char then
+            for _, ch in ipairs(char:GetChildren()) do
+                if ch:IsA("Accessory") then
+                    local srcHandle = ch:FindFirstChild("Handle")
+                    if srcHandle and srcHandle:IsA("BasePart") then
+                        local targetPartName = "Head"
+                        local bestDist = math.huge
+                        for _, d in ipairs(defs) do
+                            local realPart = char:FindFirstChild(d.name)
+                            if not realPart and d.name == "Torso" then
+                                realPart = char:FindFirstChild("UpperTorso")
+                            end
+                            if realPart and realPart:IsA("BasePart") then
+                                local dist = (srcHandle.Position - realPart.Position).Magnitude
+                                if dist < bestDist then
+                                    bestDist = dist
+                                    targetPartName = d.name
+                                end
+                            end
+                        end
+                        local realAnchor = char:FindFirstChild(targetPartName)
+                        if not realAnchor and targetPartName == "Torso" then
+                            realAnchor = char:FindFirstChild("UpperTorso")
+                        end
+                        if realAnchor and realAnchor:IsA("BasePart") and parts[targetPartName] then
+                            local offset = realAnchor.CFrame:ToObjectSpace(srcHandle.CFrame)
+                            pcall(function()
+                                local hClone = srcHandle:Clone()
+                                stripVisualPart(hClone)
+                                hClone.CFrame = parts[targetPartName].CFrame * offset
+                                hClone.Parent = model
+                                table.insert(accessories, {
+                                    handle = hClone,
+                                    partName = targetPartName,
+                                    offset = offset,
+                                })
+                            end)
+                        end
+                    end
+                end
+            end
+        end
+
+        return { parts = parts, accessories = accessories, model = model, charRef = char }
     end
 
-    local function applyPreviewFrame(parts, animEntry, elapsed)
-        if not parts or not animEntry then return end
+    local function applyPreviewFrame(rigData, animEntry, elapsed)
+        if not rigData or not animEntry then return end
+        local parts = rigData.parts or rigData
         local frames = animEntry.frames
         local dur = animEntry.duration
         local t = elapsed % dur
@@ -7928,6 +8905,14 @@ do
                 if arr then
                     local cf = toCFrame(arr)
                     if cf then p.CFrame = cf end
+                end
+            end
+            if rigData.accessories then
+                for _, acc in ipairs(rigData.accessories) do
+                    local anchorPart = parts[acc.partName]
+                    if anchorPart and acc.handle and acc.handle.Parent then
+                        acc.handle.CFrame = anchorPart.CFrame * acc.offset
+                    end
                 end
             end
         end
@@ -7977,6 +8962,14 @@ do
                 slot.stroke.Thickness = isActive and 3.5 or 1.8
                 slot.circle.BackgroundColor3 = isActive and Color3.fromRGB(88, 28, 135) or Color3.fromRGB(20, 24, 34)
                 slot.circle.BackgroundTransparency = isActive and 0.15 or 0.28
+                if slot.worldModel and slot.rigData and slot.rigData.charRef ~= Player.Character then
+                    pcall(function()
+                        if slot.rigData.model then slot.rigData.model:Destroy() end
+                    end)
+                    local newRig = createMiniR6(slot.worldModel)
+                    slot.rigData = newRig
+                    slot.parts = newRig
+                end
                 if slot.animEntry then
                     applyPreviewFrame(slot.parts, slot.animEntry, 0)
                 end
@@ -8031,29 +9024,88 @@ do
         sg.Parent = getGuiParent()
         EmoteWheel.gui = sg
 
-        -- Nút tròn nổi trên màn hình (kéo thả được)
-        local floatBtn = Instance.new("TextButton")
-        floatBtn.Name = "FloatingEmoteBtn"
-        floatBtn.Size = UDim2.new(0, 48, 0, 48)
-        floatBtn.Position = UDim2.new(1, -66, 0.5, -24)
-        floatBtn.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
-        floatBtn.BackgroundTransparency = 0.15
-        floatBtn.Text = "💃"
-        floatBtn.TextSize = 22
-        floatBtn.TextColor3 = Color3.new(1, 1, 1)
-        floatBtn.Visible = EmoteWheel.floatingVisible
-        floatBtn.AutoButtonColor = true
-        floatBtn.Active = true
-        floatBtn.Draggable = true
-        floatBtn.Parent = sg
-        Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(1, 0)
-        local fbStroke = Instance.new("UIStroke", floatBtn)
-        fbStroke.Color = Color3.fromRGB(56, 189, 248)
-        fbStroke.Thickness = 2
-        floatBtn.MouseButton1Click:Connect(function()
+        -- Thanh Quick Dock nổi kéo thả được (Menu / Emote / Dừng / Thu gọn)
+        local dock = Instance.new("Frame")
+        dock.Name = "BeoQuickDock"
+        dock.Size = UDim2.new(0, 252, 0, 46)
+        dock.Position = UDim2.new(0.5, 0, 1, -18)
+        dock.AnchorPoint = Vector2.new(0.5, 1)
+        dock.BackgroundColor3 = Color3.fromRGB(11, 15, 25)
+        dock.BackgroundTransparency = 0.12
+        dock.Visible = EmoteWheel.floatingVisible
+        dock.Active = true
+        dock.Draggable = true
+        dock.Parent = sg
+        Instance.new("UICorner", dock).CornerRadius = UDim.new(1, 0)
+        local dockStroke = Instance.new("UIStroke", dock)
+        dockStroke.Color = Color3.fromRGB(56, 189, 248)
+        dockStroke.Transparency = 0.35
+        dockStroke.Thickness = 1.5
+
+        local dockLayout = Instance.new("UIListLayout", dock)
+        dockLayout.FillDirection = Enum.FillDirection.Horizontal
+        dockLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        dockLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        dockLayout.Padding = UDim.new(0, 6)
+
+        local dockPad = Instance.new("UIPadding", dock)
+        dockPad.PaddingLeft = UDim.new(0, 8)
+        dockPad.PaddingRight = UDim.new(0, 8)
+
+        local dockExpanded = true
+        local actionBtns = {}
+
+        local function makeDockBtn(text, w, bg, fg, onClick)
+            local b = Instance.new("TextButton")
+            b.Size = UDim2.new(0, w, 0, 32)
+            b.BackgroundColor3 = bg
+            b.BackgroundTransparency = 0.15
+            b.Text = text
+            b.Font = Enum.Font.GothamSemibold
+            b.TextSize = 12
+            b.TextColor3 = fg
+            b.AutoButtonColor = true
+            b.Parent = dock
+            Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+            b.MouseButton1Click:Connect(onClick)
+            return b
+        end
+
+        local btnMenu = makeDockBtn("☰ Menu", 66, Color3.fromRGB(30, 41, 59), Color3.fromRGB(226, 232, 240), function()
+            pcall(function()
+                if Library and type(Library.Toggle) == "function" then
+                    Library:Toggle()
+                elseif UI and UI.Window and UI.Window.MainFrame then
+                    UI.Window.MainFrame.Visible = not UI.Window.MainFrame.Visible
+                end
+            end)
+        end)
+        table.insert(actionBtns, btnMenu)
+
+        local btnEmote = makeDockBtn("💃 Emote", 70, Color3.fromRGB(14, 165, 233), Color3.fromRGB(8, 12, 20), function()
             setWheelVisible(not EmoteWheel.visible)
         end)
-        EmoteWheel.floatingBtn = floatBtn
+        table.insert(actionBtns, btnEmote)
+
+        local btnStop = makeDockBtn("■ Dừng", 58, Color3.fromRGB(190, 18, 60), Color3.fromRGB(255, 241, 242), function()
+            JSONDance.Stop(false)
+            if EmoteWheel.visible then updateWheelVisuals() end
+        end)
+        table.insert(actionBtns, btnStop)
+
+        local btnCollapse = makeDockBtn("−", 30, Color3.fromRGB(30, 41, 59), Color3.fromRGB(148, 163, 184), function()
+            dockExpanded = not dockExpanded
+            for _, ab in ipairs(actionBtns) do
+                ab.Visible = dockExpanded
+            end
+            dock.Size = dockExpanded and UDim2.new(0, 252, 0, 46) or UDim2.new(0, 46, 0, 46)
+        end)
+        btnCollapse.TextSize = 16
+        btnCollapse.MouseButton1Click:Connect(function()
+            btnCollapse.Text = dockExpanded and "−" or "☰"
+        end)
+
+        EmoteWheel.floatingBtn = dock
 
         -- Lớp nền mờ khi mở vòng tròn
         local backdrop = Instance.new("TextButton")
@@ -8257,7 +9309,7 @@ do
 
             local wm = Instance.new("WorldModel")
             wm.Parent = vpf
-            local parts = createMiniR6(wm)
+            local rigData = createMiniR6(wm)
 
             local vcam = Instance.new("Camera")
             vcam.FieldOfView = 42
@@ -8285,7 +9337,9 @@ do
                 circle = circle,
                 stroke = stroke,
                 label = nameLbl,
-                parts = parts,
+                worldModel = wm,
+                rigData = rigData,
+                parts = rigData,
                 fileName = nil,
                 animEntry = nil,
             }
@@ -8338,69 +9392,59 @@ do
     end
 
     function JSONDance.BuildTab(window)
-        local danceTab = window:AddTab("<b>Nhảy JSON</b>", "music", "Nhảy theo file JSON hoặc animation nhúng sẵn")
-        local ctrlGroup = danceTab:AddLeftGroupbox("Điều khiển Nhảy JSON", "music")
-        local infoGroup = danceTab:AddRightGroupbox("Thông tin File", "info")
+        local danceTab = window:AddTab("<b>Emote / Nhảy</b>", "music", "Chọn điệu nhảy qua vòng tròn Emote 3D")
+        local ctrlGroup = danceTab:AddLeftGroupbox("Vòng tròn Emote 3D", "music")
+        local infoGroup = danceTab:AddRightGroupbox("Trạng thái & File ngoài", "info")
 
         local initialFiles = updateFileList()
         SelectedFile = initialFiles[1] or ""
 
-        local fileLabel = infoGroup:AddLabel("File: " .. (SelectedFile ~= "" and SelectedFile or "Không có"), true)
-        local statusLabel = infoGroup:AddLabel("Trạng thái: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-"), true)
-        infoGroup:AddLabel("Đặt file .json hoặc .txt vào thư mục Animations trong workspace executor.", true)
+        local fileLabel = infoGroup:AddLabel("Đang chọn: " .. (SelectedFile ~= "" and getDisplayName(SelectedFile) or "Không có"), true)
+        local statusLabel = infoGroup:AddLabel("Thông tin: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-"), true)
+        infoGroup:AddLabel("Đặt thêm file .json / .txt vào thư mục Animations — sẽ tự động hiện trong vòng tròn Emote.", true)
 
         local function refreshInfoLabels()
-            local fText = "File: " .. (SelectedFile ~= "" and SelectedFile or "Không có")
-            local sText = "Trạng thái: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-")
+            local fText = "Đang chọn: " .. (SelectedFile ~= "" and getDisplayName(SelectedFile) or "Không có")
+            local sText = "Thông tin: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-")
             pcall(function()
                 if fileLabel and fileLabel.TextLabel then fileLabel.TextLabel.Text = fText end
                 if statusLabel and statusLabel.TextLabel then statusLabel.TextLabel.Text = sText end
             end)
         end
 
-        local fileDropdown = ctrlGroup:AddDropdown("DanceFileSelect", {
-            Text = "Chọn file JSON",
-            Values = initialFiles,
-            Default = 1,
-            Multi = false,
-            Callback = function(v)
-                SelectedFile = v or ""
-                refreshInfoLabels()
+        EmoteWheel.selectedDropdownRef = nil
+        EmoteWheel.refreshInfoFn = refreshInfoLabels
+
+        ctrlGroup:AddButton({
+            Text = "Mở vòng tròn Emote (Wheel)",
+            Tooltip = "Mở vòng tròn 3D hiển thị avatar của bạn với tất cả điệu nhảy",
+            Func = function()
+                JSONDance.OpenWheel()
             end,
         })
 
-        ctrlGroup:AddButton({
-            Text = "Làm mới danh sách",
-            Tooltip = "Quét lại thư mục Animations",
-            Func = function()
-                local newList = updateFileList()
-                pcall(function() fileDropdown:SetValues(newList) end)
-                if #newList > 0 then
-                    SelectedFile = newList[1]
-                    pcall(function() fileDropdown:SetValue(SelectedFile) end)
-                    refreshInfoLabels()
+        ctrlGroup:AddToggle("EmoteWheelFloatToggle", {
+            Text = "Hiện thanh Menu nhanh (Quick Dock)",
+            Tooltip = "Thanh nổi gọn nhẹ: Menu / Emote 3D / Dừng / Thu gọn (kéo thả được)",
+            Default = true,
+            Callback = function(v)
+                EmoteWheel.floatingVisible = v and not JSONDance.unloaded and not St.unloaded
+                ensureWheelGUI()
+                if EmoteWheel.floatingBtn then
+                    EmoteWheel.floatingBtn.Visible = EmoteWheel.floatingVisible
                 end
             end,
         })
 
         ctrlGroup:AddDivider()
 
-        ctrlGroup:AddButton({
-            Text = "Nhảy (1 lần)",
-            Tooltip = "Phát animation JSON 1 lần (hỗ trợ di chuyển WASD)",
-            Func = function()
-                LoopPlaying = false
-                task.spawn(function() playAnimation(false, true) end)
-            end,
-        })
-
         ctrlGroup:AddToggle("DanceLoopToggle", {
             Text = "Lặp lại liên tục",
-            Tooltip = "Tự động lặp lại bài nhảy JSON",
-            Default = false,
+            Tooltip = "Tự động lặp lại bài nhảy đang chọn",
+            Default = true,
             Callback = function(v)
                 LoopPlaying = v
-                if v and not Playing then
+                if v and not Playing and SelectedFile ~= "" then
                     task.spawn(function() playAnimation(true, true) end)
                 end
             end,
@@ -8412,29 +9456,18 @@ do
             Func = function() JSONDance.Stop(false) end,
         })
 
-        ctrlGroup:AddDivider()
-
-        EmoteWheel.selectedDropdownRef = fileDropdown
-        EmoteWheel.refreshInfoFn = refreshInfoLabels
-
-        ctrlGroup:AddButton({
-            Text = "Mở vòng tròn Emote (Wheel)",
-            Tooltip = "Gộp tất cả điệu nhảy thành vòng tròn chọn nhanh 3D",
+        infoGroup:AddButton({
+            Text = "Làm mới thư mục Animations",
+            Tooltip = "Quét lại file JSON/TXT mới và cập nhật vòng tròn Emote",
             Func = function()
-                JSONDance.OpenWheel()
-            end,
-        })
-
-        ctrlGroup:AddToggle("EmoteWheelFloatToggle", {
-            Text = "Hiện nút 💃 nổi trên màn hình",
-            Tooltip = "Nút tròn kéo thả để mở vòng tròn Emote bất cứ lúc nào",
-            Default = false,
-            Callback = function(v)
-                EmoteWheel.floatingVisible = v and not JSONDance.unloaded and not St.unloaded
-                ensureWheelGUI()
-                if EmoteWheel.floatingBtn then
-                    EmoteWheel.floatingBtn.Visible = EmoteWheel.floatingVisible
+                EmoteWheel.animCache = {}
+                local newList = updateFileList()
+                if #newList > 0 and (SelectedFile == "" or not table.find(newList, SelectedFile)) then
+                    SelectedFile = newList[1]
                 end
+                refreshInfoLabels()
+                if EmoteWheel.visible then updateWheelVisuals() end
+                UI:Notify("Emote Wheel", "Đã cập nhật " .. tostring(#newList) .. " điệu nhảy!", 2)
             end,
         })
     end
