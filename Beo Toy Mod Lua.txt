@@ -10772,7 +10772,8 @@ MissileRack = {
     selectedName = nil,
     speed = 140,
     returnSpeed = 24,
-    hitRadius = 6,
+    hitRadius = 1.5,
+    rackDistance = 10,
     maintainTimer = 0,
     staggerDelay = 0.18,
     maxFlightTime = 12,
@@ -10789,9 +10790,9 @@ MissileRack = {
 }
 
 local RACK_OFFSETS = {
-    { pos = Vector3.new(-2.8, 0.8, 3.2), tilt = CFrame.Angles(math.rad(-10), 0, math.rad(14)) },
-    { pos = Vector3.new( 0.0, 2.0, 3.4), tilt = CFrame.Angles(math.rad(-6),  0, 0) },
-    { pos = Vector3.new( 2.8, 0.8, 3.2), tilt = CFrame.Angles(math.rad(-10), 0, math.rad(-14)) },
+    { pos = Vector3.new(-6.5, 2.4, 10.0), tilt = CFrame.Angles(math.rad(-10), 0, math.rad(14)) },
+    { pos = Vector3.new( 0.0, 4.2, 11.5), tilt = CFrame.Angles(math.rad(-6),  0, 0) },
+    { pos = Vector3.new( 6.5, 2.4, 10.0), tilt = CFrame.Angles(math.rad(-10), 0, math.rad(-14)) },
 }
 
 local function mrSetStatus(txt)
@@ -11062,7 +11063,11 @@ local function mrStep(dt)
         if mrIsEntryValid(e) then
             validCount += 1
             local slotCfg = RACK_OFFSETS[i] or RACK_OFFSETS[1]
-            local rackCF = myCF * CFrame.new(slotCfg.pos) * slotCfg.tilt
+            local rd = math.max(4, MissileRack.rackDistance or 10)
+            local dynamicPos = (i == 1 and Vector3.new(-rd * 0.65, 2.4, rd))
+                or (i == 2 and Vector3.new(0, 4.2, rd + 1.5))
+                or Vector3.new(rd * 0.65, 2.4, rd)
+            local rackCF = myCF * CFrame.new(dynamicPos) * slotCfg.tilt
             -- Trừ độ lệch centerOffset.y = 3.26 của BombMissile để tâm hình nằm gọn sau lưng
             local rackWorldPos = (rackCF * CFrame.new(0, -1.2, 0)).Position
 
@@ -11404,13 +11409,21 @@ function MissileRack.BuildTab(window)
         Rounding = 0,
         Callback = function(v) MissileRack.returnSpeed = tonumber(v) or 24 end,
     })
+    gCfg:AddSlider("MRRackDistSlider", {
+        Text = "Khoảng cách gắn sau lưng (xa người)",
+        Default = MissileRack.rackDistance,
+        Min = 4,
+        Max = 25,
+        Rounding = 1,
+        Callback = function(v) MissileRack.rackDistance = tonumber(v) or 10 end,
+    })
     gCfg:AddSlider("MRRadiusSlider", {
-        Text = "Bán kính chạm / quay về",
+        Text = "Bán kính chạm mục tiêu (cực gần)",
         Default = MissileRack.hitRadius,
-        Min = 3,
-        Max = 20,
-        Rounding = 0,
-        Callback = function(v) MissileRack.hitRadius = tonumber(v) or 6 end,
+        Min = 0.5,
+        Max = 15,
+        Rounding = 1,
+        Callback = function(v) MissileRack.hitRadius = tonumber(v) or 1.5 end,
     })
     gCfg:AddSlider("MRStaggerSlider", {
         Text = "Độ trễ phóng nối tiếp (s)",
