@@ -17,6 +17,7 @@ local Svc = {
     UserInputService = cloneref(game:GetService("UserInputService")),
     ContextActionService = cloneref(game:GetService("ContextActionService")),
     StarterGui = cloneref(game:GetService("StarterGui")),
+    Lighting = cloneref(game:GetService("Lighting")),
     GuiService = cloneref(game:GetService("GuiService")),
     HttpService = cloneref(game:GetService("HttpService")),
 }
@@ -11434,7 +11435,260 @@ function MissileRack.BuildTab(window)
 end
 end
 
+----------------------------------------------------------------
+-- SEASON SHADER: local 3D seasonal environments
+----------------------------------------------------------------
+local SeasonShader = {
+    folder = nil,
+    anchor = nil,
+    connection = nil,
+    effects = {},
+    savedLighting = nil,
+    active = "Tắt",
+}
+
+function SeasonShader.Cleanup()
+    if SeasonShader.connection then
+        pcall(function() SeasonShader.connection:Disconnect() end)
+        SeasonShader.connection = nil
+    end
+    if SeasonShader.folder then
+        pcall(function() SeasonShader.folder:Destroy() end)
+        SeasonShader.folder = nil
+    end
+    for _, obj in ipairs(SeasonShader.effects) do
+        pcall(function() obj:Destroy() end)
+    end
+    table.clear(SeasonShader.effects)
+    if SeasonShader.savedLighting then
+        local old = SeasonShader.savedLighting
+        pcall(function()
+            local light = Svc.Lighting
+            light.ClockTime = old.ClockTime
+            light.Brightness = old.Brightness
+            light.Ambient = old.Ambient
+            light.OutdoorAmbient = old.OutdoorAmbient
+            light.FogColor = old.FogColor
+            light.FogStart = old.FogStart
+            light.FogEnd = old.FogEnd
+            light.ExposureCompensation = old.ExposureCompensation
+        end)
+        SeasonShader.savedLighting = nil
+    end
+    SeasonShader.anchor = nil
+    SeasonShader.active = "Tắt"
+end
+
+local function seasonPart(parent, name, size, cf, color, material, transparency, shape)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Size = size
+    part.CFrame = cf
+    part.Color = color
+    part.Material = material or Enum.Material.SmoothPlastic
+    part.Transparency = transparency or 0
+    part.Anchored = true
+    part.CanCollide = false
+    part.CanTouch = false
+    part.CanQuery = false
+    part.CastShadow = true
+    if shape then part.Shape = shape end
+    part.Parent = parent
+    return part
+end
+
+local function seasonLight(parent, color, brightness, range)
+    local light = Instance.new("PointLight")
+    light.Color = color
+    light.Brightness = brightness
+    light.Range = range
+    light.Shadows = true
+    light.Parent = parent
+end
+
+local function seasonBall(parent, name, cf, size, color, material)
+    return seasonPart(parent, name, size, cf, color, material, 0, Enum.PartType.Ball)
+end
+
+function SeasonShader.Apply(themeName)
+    SeasonShader.Cleanup()
+    if themeName == "Tắt" then return end
+    local char = localPlayer.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    if not root then
+        UI:Notify("Season Shader", "Không tìm thấy nhân vật.", 3)
+        return
+    end
+
+    local lighting = Svc.Lighting
+    SeasonShader.savedLighting = {
+        ClockTime = lighting.ClockTime, Brightness = lighting.Brightness,
+        Ambient = lighting.Ambient, OutdoorAmbient = lighting.OutdoorAmbient,
+        FogColor = lighting.FogColor, FogStart = lighting.FogStart,
+        FogEnd = lighting.FogEnd, ExposureCompensation = lighting.ExposureCompensation,
+    }
+    local scene = Instance.new("Folder")
+    scene.Name = "__BeoSeasonShader_Local"
+    scene.Parent = Svc.Workspace
+    SeasonShader.folder = scene
+
+    local presets = {
+        ["Tết"] = {time=17.4, brightness=2.0, ambient=Color3.fromRGB(104,75,59), outdoor=Color3.fromRGB(145,111,84), fog=Color3.fromRGB(232,166,119), tint=Color3.fromRGB(255,220,185), density=0.22, bloom=0.2},
+        ["Valentine"] = {time=18.1, brightness=1.8, ambient=Color3.fromRGB(82,54,70), outdoor=Color3.fromRGB(119,78,98), fog=Color3.fromRGB(128,78,98), tint=Color3.fromRGB(255,204,220), density=0.24, bloom=0.24},
+        ["Giáng Sinh"] = {time=19.1, brightness=1.55, ambient=Color3.fromRGB(48,64,85), outdoor=Color3.fromRGB(73,91,116), fog=Color3.fromRGB(91,119,148), tint=Color3.fromRGB(198,222,255), density=0.28, bloom=0.16},
+    }
+    local preset = presets[themeName]
+    if not preset then SeasonShader.Cleanup(); return end
+    lighting.ClockTime = preset.time
+    lighting.Brightness = preset.brightness
+    lighting.Ambient = preset.ambient
+    lighting.OutdoorAmbient = preset.outdoor
+    lighting.FogColor = preset.fog
+    lighting.FogStart = 45
+    lighting.FogEnd = 250
+    lighting.ExposureCompensation = 0.03
+
+    local atmosphere = Instance.new("Atmosphere")
+    atmosphere.Name = "__BeoSeasonAtmosphere"
+    atmosphere.Color = preset.fog
+    atmosphere.Decay = preset.tint
+    atmosphere.Density = preset.density
+    atmosphere.Haze = 1.1
+    atmosphere.Glare = 0.12
+    atmosphere.Parent = lighting
+    table.insert(SeasonShader.effects, atmosphere)
+    local bloom = Instance.new("BloomEffect")
+    bloom.Name = "__BeoSeasonBloom"
+    bloom.Intensity = preset.bloom
+    bloom.Size = 24
+    bloom.Threshold = 1.4
+    bloom.Parent = lighting
+    table.insert(SeasonShader.effects, bloom)
+    local grade = Instance.new("ColorCorrectionEffect")
+    grade.Name = "__BeoSeasonGrade"
+    grade.TintColor = preset.tint
+    grade.Contrast = 0.07
+    grade.Saturation = themeName == "Giáng Sinh" and -0.06 or 0.05
+    grade.Brightness = -0.015
+    grade.Parent = lighting
+    table.insert(SeasonShader.effects, grade)
+
+    local origin = root.CFrame
+    local function at(x,y,z) return origin * CFrame.new(x,y,z) end
+    if themeName == "Tết" then
+        local red = Color3.fromRGB(126,31,26)
+        local gold = Color3.fromRGB(221,174,83)
+        local wood = Color3.fromRGB(77,48,34)
+        for _,x in ipairs({-17,17}) do
+            seasonPart(scene,"Cột cổng gỗ",Vector3.new(1.2,12,1.2),at(x,6,-22),red,Enum.Material.Wood)
+            seasonPart(scene,"Đế đồng",Vector3.new(1.8,0.6,1.8),at(x,0.35,-22),gold,Enum.Material.Metal,0,Enum.PartType.Cylinder)
+            local lamp=seasonBall(scene,"Lồng đèn đỏ",at(x,11.5,-22),Vector3.new(2,2.7,2),red,Enum.Material.SmoothPlastic)
+            seasonLight(lamp,Color3.fromRGB(255,163,88),1.4,16)
+            seasonPart(scene,"Chụp đèn",Vector3.new(2.2,0.25,2.2),at(x,13,-22),gold,Enum.Material.Metal)
+        end
+        seasonPart(scene,"Xà cổng",Vector3.new(35,1.1,1.3),at(0,12.4,-22),wood,Enum.Material.Wood)
+        seasonPart(scene,"Nẹp đồng cổng",Vector3.new(34,0.12,1.4),at(0,13,-22),gold,Enum.Material.Metal)
+        for _,x in ipairs({-25,25}) do
+            seasonPart(scene,"Thân mai",Vector3.new(1.1,8,1.1),at(x,4,-12),wood,Enum.Material.Wood)
+            for i=1,15 do
+                local a=i*math.pi*2/15
+                local flower=seasonBall(scene,"Tán hoa mai",at(x+math.cos(a)*3.8,8+math.sin(i*1.7)*1.7,-12+math.sin(a)*3),Vector3.new(2.2,1.8,2.2),Color3.fromRGB(255,207,68),Enum.Material.SmoothPlastic)
+            end
+        end
+        seasonPart(scene,"Sàn gỗ lễ hội",Vector3.new(24,0.35,9),at(0,0.15,-29),wood,Enum.Material.Wood)
+        for _,x in ipairs({-10,-5,5,10}) do
+            local lantern=seasonBall(scene,"Đèn lồng treo",at(x,9.7,-17),Vector3.new(1.25,1.8,1.25),red,Enum.Material.SmoothPlastic)
+            seasonLight(lantern,Color3.fromRGB(255,157,73),0.7,10)
+        end
+    elseif themeName == "Valentine" then
+        local rose=Color3.fromRGB(178,48,83)
+        local pink=Color3.fromRGB(255,145,180)
+        for _,x in ipairs({-16,16}) do
+            seasonPart(scene,"Trụ đá hồng",Vector3.new(1,11,1),at(x,5.5,-22),Color3.fromRGB(93,68,77),Enum.Material.Marble)
+            for i=1,9 do
+                local y=1.5+i*0.95
+                seasonBall(scene,"Hoa hồng leo",at(x+math.sin(i*2)*0.7,y,-22),Vector3.new(1.2,1,1.2),i%2==0 and pink or rose,Enum.Material.SmoothPlastic)
+            end
+        end
+        -- Heart-shaped arch assembled from individually placed glowing rose segments.
+        for i=1,24 do
+            local t=i*math.pi*2/24
+            local hx=16*math.sin(t)^3/16
+            local hy=(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))/13
+            seasonBall(scene,"Viền cổng trái tim",at(hx*8,14+hy*5.7,-23),Vector3.new(1.15,1.15,1.15),pink,Enum.Material.Neon)
+        end
+        seasonPart(scene,"Lối đi đá",Vector3.new(12,0.25,27),at(0,0.12,-29),Color3.fromRGB(111,83,94),Enum.Material.Slate)
+        for _,x in ipairs({-23,-8,8,23}) do
+            local lamp=seasonBall(scene,"Đèn vườn",at(x,1.8,-14),Vector3.new(1.4,1.8,1.4),pink,Enum.Material.Glass)
+            lamp.Transparency=0.12
+            seasonLight(lamp,Color3.fromRGB(255,123,174),1.1,14)
+        end
+        for i=1,12 do
+            local x=(i%2==0 and -1 or 1)*(11+(i%3)*2)
+            seasonBall(scene,"Bụi hoa hồng",at(x,1,-8-i*1.7),Vector3.new(2.5,1.8,2.5),i%2==0 and rose or pink,Enum.Material.SmoothPlastic)
+        end
+    elseif themeName == "Giáng Sinh" then
+        local green=Color3.fromRGB(25,83,61)
+        for _,x in ipairs({-20,20}) do
+            seasonPart(scene,"Thân cây thông",Vector3.new(1.3,8,1.3),at(x,4,-18),Color3.fromRGB(92,59,39),Enum.Material.Wood)
+            for layer=1,5 do
+                local width=10-layer*1.35
+                seasonBall(scene,"Tán thông",at(x,5+layer*1.65,-18),Vector3.new(width,4.2,width),layer%2==0 and Color3.fromRGB(31,101,70) or green,Enum.Material.Grass)
+            end
+            for i=1,14 do
+                local a=i*math.pi*2/14
+                local c=({Color3.fromRGB(255,78,73),Color3.fromRGB(255,211,91),Color3.fromRGB(110,184,255),Color3.fromRGB(255,245,210)})[(i%4)+1]
+                local bulb=seasonBall(scene,"Bóng đèn cây thông",at(x+math.cos(a)*3.8,6+(i%4)*2,-18+math.sin(a)*3.8),Vector3.new(0.65,0.65,0.65),c,Enum.Material.Neon)
+                seasonLight(bulb,c,0.45,6)
+            end
+            seasonPart(scene,"Hộp quà",Vector3.new(3,2.3,3),at(x-4,1.15,-13),Color3.fromRGB(155,38,48),Enum.Material.SmoothPlastic)
+            seasonPart(scene,"Ruy băng quà",Vector3.new(3.1,0.18,0.45),at(x-4,2.32,-13),Color3.fromRGB(235,192,99),Enum.Material.Metal)
+        end
+        seasonPart(scene,"Thảm tuyết",Vector3.new(32,0.25,16),at(0,0.13,-29),Color3.fromRGB(222,235,241),Enum.Material.Snow)
+        local star=seasonBall(scene,"Ngôi sao đỉnh thông",at(-20,14.5,-18),Vector3.new(1.6,1.6,1.6),Color3.fromRGB(255,218,124),Enum.Material.Neon)
+        seasonLight(star,Color3.fromRGB(255,216,128),1.1,14)
+    end
+
+    local anchor=Instance.new("Part")
+    anchor.Name="SeasonParticleAnchor"
+    anchor.Size=Vector3.new(1,1,1)
+    anchor.Transparency=1
+    anchor.Anchored=true
+    anchor.CanCollide=false
+    anchor.CanTouch=false
+    anchor.CanQuery=false
+    anchor.CFrame=CFrame.new(root.Position+Vector3.new(0,13,0))
+    anchor.Parent=scene
+    SeasonShader.anchor=anchor
+    local particles=Instance.new("ParticleEmitter")
+    particles.Name="SeasonParticles"
+    particles.Texture="rbxasset://textures/particles/sparkles_main.dds"
+    particles.Rate=themeName=="Giáng Sinh" and 28 or 12
+    particles.Lifetime=NumberRange.new(3,6)
+    particles.Speed=NumberRange.new(1,3.5)
+    particles.SpreadAngle=Vector2.new(180,180)
+    particles.Acceleration=themeName=="Giáng Sinh" and Vector3.new(0,-2,0) or Vector3.new(0,-0.7,0)
+    particles.Drag=1.2
+    particles.LightEmission=0.3
+    particles.Size=NumberSequence.new(0.12,0.28)
+    particles.Transparency=NumberSequence.new(0.15,1)
+    particles.Color=ColorSequence.new(themeName=="Tết" and Color3.fromRGB(255,211,102) or themeName=="Valentine" and Color3.fromRGB(255,145,185) or Color3.fromRGB(220,238,255))
+    particles.Parent=anchor
+
+    SeasonShader.connection=Svc.RunService.Heartbeat:Connect(function()
+        if not SeasonShader.folder or not SeasonShader.folder.Parent then return end
+        local current=localPlayer.Character
+        local hrp=current and current:FindFirstChild("HumanoidRootPart")
+        if hrp and SeasonShader.anchor then
+            SeasonShader.anchor.CFrame=CFrame.new(hrp.Position+Vector3.new(0,13,0))
+        end
+    end)
+    SeasonShader.active=themeName
+    UI:Notify("Season Shader",themeName.." đã dựng bối cảnh 3D quanh nhân vật.",3)
+end
+
 function NetOps.unload()
+    pcall(function() SeasonShader.Cleanup() end)
     pcall(function() if MissileRack and MissileRack.Cleanup then MissileRack.Cleanup() end end)
     if St.unloaded then return end
     St.unloaded = true
@@ -11475,6 +11729,35 @@ local okUI, errUI = xpcall(function()
 
     local Tab = Window:AddTab("<b>" .. ACTIVE_MODEL .. "</b>", "shapes", "Lắp ráp, điều khiển và vật lý")
     local SettingsTab = Window:AddTab("<b>Cài Đặt</b>", "settings", "Camera, mạng, bảo vệ và giao diện")
+    local ShaderTab = Window:AddTab("<b>Season Shader</b>", "sparkles", "Bối cảnh 3D theo mùa lễ")
+    local shaderGroup = ShaderTab:AddLeftGroupbox("Bối cảnh theo mùa", "sparkles")
+    shaderGroup:AddLabel("Dựng cảnh 3D quanh nhân vật, kèm ánh sáng, sương và hiệu ứng hạt. Chỉ hiển thị cục bộ trên máy của bạn.", true)
+    local selectedSeason = "Tết"
+    shaderGroup:AddDropdown("SeasonShaderSelect", {
+        Values = { "Tết", "Valentine", "Giáng Sinh", "Tắt" },
+        Default = 1,
+        Multi = false,
+        Text = "Chọn bối cảnh",
+        Callback = function(value) selectedSeason = value end,
+    })
+    shaderGroup:AddButton({
+        Text = "Áp dụng bối cảnh",
+        Tooltip = "Tạo cảnh 3D cho mùa đã chọn",
+        Func = function() SeasonShader.Apply(selectedSeason) end,
+    })
+    shaderGroup:AddButton({
+        Text = "Tắt shader / khôi phục ánh sáng",
+        Tooltip = "Xóa cảnh trang trí và khôi phục ánh sáng ban đầu",
+        Func = function()
+            SeasonShader.Cleanup()
+            UI:Notify("Season Shader", "Đã tắt và khôi phục ánh sáng.", 2.5)
+        end,
+    })
+    shaderGroup:AddDivider()
+    shaderGroup:AddLabel("Tết: cổng gỗ đỏ, lồng đèn, mai vàng, sân gỗ.", true)
+    shaderGroup:AddLabel("Valentine: cổng trái tim, vườn hồng, lối đi đá và đèn vườn.", true)
+    shaderGroup:AddLabel("Giáng Sinh: cây thông nhiều tầng, dây đèn, hộp quà và tuyết rơi.", true)
+    shaderGroup:AddLabel("Cảnh được đặt tại vị trí hiện tại khi áp dụng. Đi xa thì áp dụng lại để dựng cảnh quanh vị trí mới.", true)
 
     local modelTabs = {
         { name = "Siêu Xe", icon = "car", description = "Mô hình xe thể thao tốc độ cao." },
