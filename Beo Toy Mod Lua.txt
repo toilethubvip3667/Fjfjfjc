@@ -10648,7 +10648,528 @@ do
         EmoteWheel.floatingBtn = nil
     end
 
-    function JSONDance.BuildTab(window)
+    
+-- ============================================================================
+-- BỘ PHÓNG 3 TÊN LỬA SAU LƯNG (BombMissile: 3.0 x 6.64 x 3.0, offset y=3.26)
+-- ============================================================================
+local MissileRack = {
+    enabled = false,
+    autoHunt = false,
+    selectedName = nil,
+    speed = 160,
+    hitRadius = 6,
+    staggerDelay = 0.18,
+    maxFlightTime = 12,
+    autoCooldown = 1.2,
+    cooldownTimer = 0,
+    missiles = {}, -- { { model, root, att, ap, ao, mode="rack"|"homing"|"returning", pos, vel, targetPlr, flightTime, launchDelay }, ... }
+    statusLabel = nil,
+    playerDropdown = nil,
+    hbConn = nil,
+    keyConn = nil,
+    pAddConn = nil,
+    pRemConn = nil,
+    spawning = false,
+}
+
+local RACK_OFFSETS = {
+    { pos = Vector3.new(-2.8, 0.8, 3.2), tilt = CFrame.Angles(math.rad(-10), 0, math.rad(14)) },
+    { pos = Vector3.new( 0.0, 2.0, 3.4), tilt = CFrame.Angles(math.rad(-6),  0, 0) },
+    { pos = Vector3.new( 2.8, 0.8, 3.2), tilt = CFrame.Angles(math.rad(-10), 0, math.rad(-14)) },
+}
+
+local function mrSetStatus(txt)
+    if MissileRack.statusLabel and MissileRack.statusLabel.SetText then
+        pcall(function() MissileRack.statusLabel:SetText(txt) end)
+    end
+end
+
+local function mrGetPlayerNames()
+    local names = {}
+    local lp = Svc.Players.LocalPlayer
+    for _, plr in ipairs(Svc.Players:GetPlayers()) do
+        if plr ~= lp then
+            table.insert(names, plr.Name)
+        end
+    end
+    table.sort(names)
+    if #names == 0 then
+        table.insert(names, "(Không có người chơi khác)")
+    end
+    return names
+end
+
+local function mrRefreshDropdown()
+    if not MissileRack.playerDropdown or not MissileRack.playerDropdown.SetValues then return end
+    local names = mrGetPlayerNames()
+    pcall(function() MissileRack.playerDropdown:SetValues(names) end)
+    if not MissileRack.selectedName or not table.find(names, MissileRack.selectedName) then
+        MissileRack.selectedName = (names[1] ~= "(Không có người chơi khác)") and names[1] or nil
+    end
+end
+
+local function mrFindPlayerByName(name)
+    if not name or name == "" then return nil end
+    for _, plr in ipairs(Svc.Players:GetPlayers()) do
+        if plr.Name == name and plr ~= Svc.Players.LocalPlayer then
+            return plr
+        end
+    end
+    return nil
+end
+
+local function mrGetCharRoot(plr)
+    if not plr then return nil end
+    local ch = plr.Character
+    if not ch then return nil end
+    local hum = ch:FindFirstChildOfClass("Humanoid")
+    if hum and hum.Health <= 0 then return nil end
+    return ch:FindFirstChild("HumanoidRootPart")
+end
+
+function MissileRack.FindNearestPlayer()
+    local myRoot = NetOps.getRootPart()
+    if not myRoot then return nil, math.huge end
+    local bestPlr, bestDist = nil, math.huge
+    for _, plr in ipairs(Svc.Players:GetPlayers()) do
+        if plr ~= Svc.Players.LocalPlayer then
+            local hrp = mrGetCharRoot(plr)
+            if hrp then
+                local d = (hrp.Position - myRoot.Position).Magnitude
+                if d < bestDist then
+                    bestDist = d
+                    bestPlr = plr
+                end
+            end
+        end
+    end
+    return bestPlr, bestDist
+end
+
+local function mrCleanupEntry(e)
+    if not e then return end
+    pcall(function() if e.ap then e.ap:Destroy() end end)
+    pcall(function() if e.ao then e.ao:Destroy() end end)
+    pcall(function() if e.att then e.att:Destroy() end end)
+    if e.model then
+        pcall(function() NetOps.ReleaseOwner(e.root) end)
+    end
+end
+
+local function mrIsEntryValid(e)
+    return e and e.model and e.model.Parent and e.root and e.root.Parent and e.ap and e.ap.Parent and e.ao and e.ao.Parent
+end
+
+local function mrCollectCandidateMissiles(usedSet)
+    local found = {}
+    local invs = NetOps.getScanInventories and NetOps.getScanInventories() or {}
+    local myInv = NetOps.getMyInventory and NetOps.getMyInventory() or nil
+    if myInv and not table.find(invs, myInv) then table.insert(invs, myInv) end
+    for _, folder in ipairs(invs) do
+        if folder and folder.Parent then
+            for _, child in ipairs(folder:GetChildren()) do
+                if child:IsA("Model") and child.Name == "BombMissile" and not usedSet[child] then
+                    local root = RigAssemble.FindRoot(child)
+                    if root then
+                        table.insert(found, { model = child, root = root })
+                    end
+                end
+            end
+        end
+    end
+    return found
+end
+
+local function mrAttachMissile(model, root, slotIdx)
+    pcall(function() RigAssemble.SetCollisions(model, false) end)
+    pcall(function() RigAssemble.ClearMovers(model) end)
+    pcall(function() NetOps.ClaimOwner(root, 0.45) end)
+    local att = Instance.new("Attachment")
+    att.Name = "__BeoMR_Att"
+    att.Parent = root
+
+    local ap = Instance.new("AlignPosition")
+    ap.Name = "__BeoMR_AP"
+    ap.Mode = Enum.PositionAlignmentMode.OneAttachment
+    ap.Attachment0 = att
+    ap.MaxForce = math.huge
+    ap.MaxVelocity = math.huge
+    ap.Responsiveness = 95
+    ap.RigidityEnabled = false
+    ap.Position = root.Position
+    ap.Parent = root
+
+    local ao = Instance.new("AlignOrientation")
+    ao.Name = "__BeoMR_AO"
+    ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
+    ao.Attachment0 = att
+    ao.MaxTorque = math.huge
+    ao.Responsiveness = 85
+    ao.RigidityEnabled = false
+    ao.CFrame = root.CFrame
+    ao.Parent = root
+
+    local entry = {
+        slot = slotIdx,
+        model = model,
+        root = root,
+        att = att,
+        ap = ap,
+        ao = ao,
+        mode = "rack",
+        pos = root.Position,
+        vel = Vector3.zero,
+        targetPlr = nil,
+        flightTime = 0,
+        launchDelay = 0,
+    }
+    return entry
+end
+
+local function mrStep(dt)
+    local myRoot = NetOps.getRootPart()
+    if not myRoot then return end
+    local myCF = myRoot.CFrame
+
+    -- Prune destroyed missiles
+    local validCount = 0
+    local allOnRack = true
+    for i = 1, 3 do
+        local e = MissileRack.missiles[i]
+        if mrIsEntryValid(e) then
+            validCount += 1
+            local slotCfg = RACK_OFFSETS[i] or RACK_OFFSETS[1]
+            local rackCF = myCF * CFrame.new(slotCfg.pos) * slotCfg.tilt
+            -- Trừ độ lệch centerOffset.y = 3.26 của BombMissile để tâm hình nằm gọn sau lưng
+            local rackWorldPos = (rackCF * CFrame.new(0, -1.2, 0)).Position
+
+            if e.mode == "rack" then
+                e.pos = rackWorldPos
+                e.ap.Position = rackWorldPos
+                e.ao.CFrame = rackCF
+                e.vel = Vector3.zero
+            elseif e.mode == "homing" then
+                allOnRack = false
+                if e.launchDelay > 0 then
+                    e.launchDelay -= dt
+                    e.pos = rackWorldPos
+                    e.ap.Position = rackWorldPos
+                    e.ao.CFrame = rackCF
+                else
+                    e.flightTime += dt
+                    local tgtRoot = mrGetCharRoot(e.targetPlr)
+                    if (not tgtRoot) or (e.flightTime >= MissileRack.maxFlightTime) then
+                        e.mode = "returning"
+                        e.targetPlr = nil
+                    else
+                        local tgtPos = tgtRoot.Position
+                        local toTgt = tgtPos - e.pos
+                        local dist = toTgt.Magnitude
+                        if dist <= MissileRack.hitRadius then
+                            e.mode = "returning"
+                            e.targetPlr = nil
+                        else
+                            local desiredDir = toTgt.Unit
+                            local curSpd = math.max(40, MissileRack.speed)
+                            local curDir = (e.vel.Magnitude > 1) and e.vel.Unit or desiredDir
+                            local turnAlpha = math.clamp(dt * 9.5, 0, 1)
+                            local newDir = curDir:Lerp(desiredDir, turnAlpha)
+                            if newDir.Magnitude > 1e-4 then newDir = newDir.Unit else newDir = desiredDir end
+                            e.vel = newDir * curSpd
+                            e.pos = e.pos + e.vel * dt
+                            e.ap.Position = e.pos
+                            -- Hướng mũi tên lửa (+Y của BombMissile) về phía mục tiêu
+                            e.ao.CFrame = CFrame.lookAt(e.pos, e.pos + newDir) * CFrame.Angles(-math.pi / 2, 0, 0)
+                        end
+                    end
+                end
+            elseif e.mode == "returning" then
+                allOnRack = false
+                local toRack = rackWorldPos - e.pos
+                local dist = toRack.Magnitude
+                if dist <= 3.5 then
+                    e.mode = "rack"
+                    e.flightTime = 0
+                    e.vel = Vector3.zero
+                    e.pos = rackWorldPos
+                    e.ap.Position = rackWorldPos
+                    e.ao.CFrame = rackCF
+                else
+                    local dir = toRack.Unit
+                    local retSpd = math.max(MissileRack.speed * 1.15, 110)
+                    e.pos = e.pos + dir * retSpd * dt
+                    e.ap.Position = e.pos
+                    e.ao.CFrame = CFrame.lookAt(e.pos, e.pos + dir) * CFrame.Angles(-math.pi / 2, 0, 0)
+                end
+            end
+        else
+            if e then mrCleanupEntry(e) end
+            MissileRack.missiles[i] = nil
+        end
+    end
+
+    if MissileRack.autoHunt and validCount > 0 then
+        if allOnRack then
+            MissileRack.cooldownTimer -= dt
+            if MissileRack.cooldownTimer <= 0 then
+                local nearest, dist = MissileRack.FindNearestPlayer()
+                if nearest then
+                    MissileRack.FireAtTarget(nearest)
+                    MissileRack.cooldownTimer = MissileRack.autoCooldown
+                    mrSetStatus(string.format("Tên lửa: %d/3 | TỰ DÒ: %s (%.0f stud)", validCount, nearest.Name, dist))
+                else
+                    MissileRack.cooldownTimer = 0.6
+                    mrSetStatus(string.format("Tên lửa: %d/3 | TỰ DÒ: Chưa thấy mục tiêu", validCount))
+                end
+            end
+        end
+    else
+        local modeTxt = (validCount == 0) and "Chưa gắn" or (allOnRack and "Sẵn sàng sau lưng" or "Đang truy đuổi")
+        mrSetStatus(string.format("Tên lửa: %d/3 | %s", validCount, modeTxt))
+    end
+end
+
+function MissileRack.EnsureLoop()
+    if MissileRack.hbConn then return end
+    MissileRack.hbConn = Svc.RunService.Heartbeat:Connect(function(dt)
+        pcall(mrStep, math.min(dt, 0.05))
+    end)
+end
+
+function MissileRack.SpawnAndEquip()
+    if MissileRack.spawning then return end
+    MissileRack.spawning = true
+    MissileRack.enabled = true
+    MissileRack.EnsureLoop()
+
+    task.spawn(function()
+        local myRoot = NetOps.getRootPart()
+        local usedSet = {}
+        local count = 0
+        for i = 1, 3 do
+            if mrIsEntryValid(MissileRack.missiles[i]) then
+                usedSet[MissileRack.missiles[i].model] = true
+                count += 1
+            end
+        end
+
+        local candidates = mrCollectCandidateMissiles(usedSet)
+        local cIdx = 1
+        for slot = 1, 3 do
+            if not mrIsEntryValid(MissileRack.missiles[slot]) then
+                local picked = candidates[cIdx]
+                if picked then
+                    cIdx += 1
+                    usedSet[picked.model] = true
+                    MissileRack.missiles[slot] = mrAttachMissile(picked.model, picked.root, slot)
+                    count += 1
+                elseif NetOps.SpawnToy and myRoot then
+                    local slotCfg = RACK_OFFSETS[slot]
+                    local spawnCF = myRoot.CFrame * CFrame.new(slotCfg.pos)
+                    mrSetStatus(string.format("Đang spawn BombMissile %d/3...", slot))
+                    pcall(function() NetOps.SpawnToy("BombMissile", spawnCF, true) end)
+                    task.wait(0.35)
+                    local newCands = mrCollectCandidateMissiles(usedSet)
+                    if newCands[1] then
+                        usedSet[newCands[1].model] = true
+                        MissileRack.missiles[slot] = mrAttachMissile(newCands[1].model, newCands[1].root, slot)
+                        count += 1
+                    end
+                end
+            end
+        end
+
+        MissileRack.spawning = false
+        mrSetStatus(string.format("Tên lửa: %d/3 | Sẵn sàng sau lưng", count))
+        pcall(function() UI:Notify("Bộ Phóng Tên Lửa", string.format("Đã gắn %d/3 BombMissile sau lưng!", count), 3) end)
+    end)
+end
+
+function MissileRack.FireAtTarget(targetPlr)
+    if not targetPlr then
+        pcall(function() UI:Notify("Bộ Phóng Tên Lửa", "Chưa có mục tiêu hợp lệ!", 2.5) end)
+        return
+    end
+    local validCount = 0
+    for i = 1, 3 do
+        local e = MissileRack.missiles[i]
+        if mrIsEntryValid(e) then validCount += 1 end
+    end
+    if validCount == 0 then
+        MissileRack.SpawnAndEquip()
+        pcall(function() UI:Notify("Bộ Phóng Tên Lửa", "Đang gắn tên lửa trước, bấm lại sau 1 giây!", 3) end)
+        return
+    end
+    MissileRack.EnsureLoop()
+    local order = 0
+    for i = 1, 3 do
+        local e = MissileRack.missiles[i]
+        if mrIsEntryValid(e) then
+            e.targetPlr = targetPlr
+            e.mode = "homing"
+            e.flightTime = 0
+            e.launchDelay = order * MissileRack.staggerDelay
+            e.vel = Vector3.new(0, MissileRack.speed * 0.6, 0)
+            order += 1
+        end
+    end
+    pcall(function() UI:Notify("Phóng Loạt Tên Lửa", string.format("Đang truy đuổi: %s (%d quả)", targetPlr.Name, order), 2.8) end)
+end
+
+function MissileRack.RecallAll()
+    MissileRack.autoHunt = false
+    for i = 1, 3 do
+        local e = MissileRack.missiles[i]
+        if mrIsEntryValid(e) then
+            e.targetPlr = nil
+            e.mode = "returning"
+        end
+    end
+    mrSetStatus("Đang thu hồi 3 tên lửa về lưng...")
+end
+
+function MissileRack.ToggleAutoHunt(on)
+    MissileRack.autoHunt = (on == true)
+    MissileRack.cooldownTimer = 0
+    if MissileRack.autoHunt then
+        MissileRack.EnsureLoop()
+        local valid = 0
+        for i = 1, 3 do if mrIsEntryValid(MissileRack.missiles[i]) then valid += 1 end end
+        if valid == 0 then
+            MissileRack.SpawnAndEquip()
+        else
+            local nearest = MissileRack.FindNearestPlayer()
+            if nearest then MissileRack.FireAtTarget(nearest) end
+        end
+    else
+        mrSetStatus("Đã tắt tự dò cả server.")
+    end
+end
+
+function MissileRack.Cleanup()
+    MissileRack.autoHunt = false
+    MissileRack.enabled = false
+    if MissileRack.hbConn then pcall(function() MissileRack.hbConn:Disconnect() end); MissileRack.hbConn = nil end
+    if MissileRack.keyConn then pcall(function() MissileRack.keyConn:Disconnect() end); MissileRack.keyConn = nil end
+    if MissileRack.pAddConn then pcall(function() MissileRack.pAddConn:Disconnect() end); MissileRack.pAddConn = nil end
+    if MissileRack.pRemConn then pcall(function() MissileRack.pRemConn:Disconnect() end); MissileRack.pRemConn = nil end
+    for i = 1, 3 do
+        if MissileRack.missiles[i] then
+            mrCleanupEntry(MissileRack.missiles[i])
+            MissileRack.missiles[i] = nil
+        end
+    end
+end
+
+function MissileRack.BuildTab(window)
+    local mrTab = window:AddTab("<b>Bộ Phóng Tên Lửa</b>", "crosshair", "3 tên lửa gắn sau lưng, tự dò cả server & chọn người truy đuổi")
+    local gMain = mrTab:AddLeftGroupbox("Cụm 3 tên lửa sau lưng", "zap")
+    MissileRack.statusLabel = gMain:AddLabel("Tên lửa: 0/3 | Chưa gắn", false)
+    gMain:AddButton({
+        Text = "Gắn 3 tên lửa sau lưng",
+        Tooltip = "Tự tìm hoặc spawn 3 BombMissile gắn gọn sau lưng nhân vật",
+        Func = function() MissileRack.SpawnAndEquip() end,
+    })
+    gMain:AddButton({
+        Text = "Thu hồi 3 tên lửa",
+        Tooltip = "Ngưng truy đuổi và kéo cả 3 tên lửa quay về lưng",
+        Func = function() MissileRack.RecallAll() end,
+    })
+    gMain:AddToggle("MRAutoHuntToggle", {
+        Text = "Tự dò cả server & truy đuổi [M]",
+        Default = false,
+        Tooltip = "Tự quét người chơi gần nhất toàn server và phóng nối tiếp",
+        Callback = function(v) MissileRack.ToggleAutoHunt(v) end,
+    })
+
+    local gTarget = mrTab:AddRightGroupbox("Chọn mục tiêu server", "target")
+    local initialNames = mrGetPlayerNames()
+    MissileRack.selectedName = (initialNames[1] ~= "(Không có người chơi khác)") and initialNames[1] or nil
+    MissileRack.playerDropdown = gTarget:AddDropdown("MRTargetDropdown", {
+        Values = initialNames,
+        Default = 1,
+        Multi = false,
+        Text = "Người chơi trong server",
+        Tooltip = "Chọn 1 người trong danh sách server để 3 tên lửa truy đuổi",
+        Callback = function(v)
+            if v and v ~= "(Không có người chơi khác)" then
+                MissileRack.selectedName = v
+            else
+                MissileRack.selectedName = nil
+            end
+        end,
+    })
+    gTarget:AddButton({
+        Text = "Truy đuổi mục tiêu đã chọn [K]",
+        Tooltip = "Phóng cả 3 tên lửa đuổi theo đúng người đang chọn ở trên",
+        Func = function()
+            local plr = mrFindPlayerByName(MissileRack.selectedName)
+            if plr then
+                MissileRack.autoHunt = false
+                MissileRack.FireAtTarget(plr)
+            else
+                mrRefreshDropdown()
+                pcall(function() UI:Notify("Bộ Phóng Tên Lửa", "Không tìm thấy người chơi này trong server!", 2.5) end)
+            end
+        end,
+    })
+    gTarget:AddButton({
+        Text = "Làm mới danh sách server",
+        Func = function()
+            mrRefreshDropdown()
+            pcall(function() UI:Notify("Bộ Phóng Tên Lửa", "Đã cập nhật danh sách người chơi!", 2) end)
+        end,
+    })
+
+    local gCfg = mrTab:AddLeftGroupbox("Thông số bay", "sliders")
+    gCfg:AddSlider("MRSpeedSlider", {
+        Text = "Tốc độ tên lửa",
+        Default = MissileRack.speed,
+        Min = 60,
+        Max = 320,
+        Rounding = 0,
+        Callback = function(v) MissileRack.speed = tonumber(v) or 160 end,
+    })
+    gCfg:AddSlider("MRRadiusSlider", {
+        Text = "Bán kính chạm / quay về",
+        Default = MissileRack.hitRadius,
+        Min = 3,
+        Max = 20,
+        Rounding = 0,
+        Callback = function(v) MissileRack.hitRadius = tonumber(v) or 6 end,
+    })
+    gCfg:AddSlider("MRStaggerSlider", {
+        Text = "Độ trễ phóng nối tiếp (s)",
+        Default = MissileRack.staggerDelay,
+        Min = 0.05,
+        Max = 0.8,
+        Rounding = 2,
+        Callback = function(v) MissileRack.staggerDelay = tonumber(v) or 0.18 end,
+    })
+
+    if not MissileRack.pAddConn then
+        MissileRack.pAddConn = Svc.Players.PlayerAdded:Connect(function() task.delay(0.2, mrRefreshDropdown) end)
+    end
+    if not MissileRack.pRemConn then
+        MissileRack.pRemConn = Svc.Players.PlayerRemoving:Connect(function() task.delay(0.1, mrRefreshDropdown) end)
+    end
+    if not MissileRack.keyConn then
+        MissileRack.keyConn = Svc.UserInputService.InputBegan:Connect(function(inp, gpe)
+            if gpe then return end
+            if inp.KeyCode == Enum.KeyCode.M then
+                MissileRack.ToggleAutoHunt(not MissileRack.autoHunt)
+            elseif inp.KeyCode == Enum.KeyCode.K then
+                local plr = mrFindPlayerByName(MissileRack.selectedName)
+                if plr then
+                    MissileRack.autoHunt = false
+                    MissileRack.FireAtTarget(plr)
+                end
+            end
+        end)
+    end
+end
+
+function JSONDance.BuildTab(window)
         local danceTab = window:AddTab("<b>Emote / Nhảy</b>", "music", "Chọn điệu nhảy qua vòng tròn Emote 3D")
         local ctrlGroup = danceTab:AddLeftGroupbox("Vòng tròn Emote 3D", "music")
         local infoGroup = danceTab:AddRightGroupbox("Trạng thái & File ngoài", "info")
@@ -10731,6 +11252,7 @@ do
 end
 
 function NetOps.unload()
+    pcall(function() if MissileRack and MissileRack.Cleanup then MissileRack.Cleanup() end end)
     if St.unloaded then return end
     St.unloaded = true
     St.barrierActive = false
@@ -10792,6 +11314,10 @@ local okUI, errUI = xpcall(function()
         { name = "Đền Bay Nhật Bản", icon = "sparkles", description = "Đền bay 35 món CHUẨN số đo stud thật: sàn Pallet 2×2, cột TetracubeI, bàn tiệc đủ món, giường Futon, Boombox & phi tiêu." },
         { name = "Pháo Đài Tetracube", icon = "cpu", description = "Mech 26 món từ trọn bộ Tetracube (I/O/T/J/L/S), đầu Boombox, balô FireExtinguisher, 2 tên lửa phóng & phi tiêu." },
     }
+    local okMRUI, errMRUI = pcall(MissileRack.BuildTab, Window)
+    if not okMRUI then
+        warn("[Bộ Phóng Tên Lửa] Lỗi tạo tab:", errMRUI)
+    end
     local okDanceUI, errDanceUI = pcall(JSONDance.BuildTab, Window)
     if not okDanceUI then
         warn("[Nhảy JSON] Lỗi tạo tab:", errDanceUI)
