@@ -6616,6 +6616,16 @@ function NetOps.FindNicePart(model)
         return cached
     end
     ToyRuntime.GrabbableParts[model] = nil
+    local pp = model.PrimaryPart
+    if pp and pp:IsA("BasePart") and pp.CanQuery and not pp.Anchored and pp.Name ~= "Button" then
+        ToyRuntime.GrabbableParts[model] = pp
+        return pp
+    end
+    local mainPart = model:FindFirstChild("Main")
+    if mainPart and mainPart:IsA("BasePart") and mainPart.CanQuery and not mainPart.Anchored then
+        ToyRuntime.GrabbableParts[model] = mainPart
+        return mainPart
+    end
     local fallback = nil
     for _, bp in ipairs(NetOps.queryBaseParts(model)) do
         if bp.CanQuery and not bp.Anchored and bp.Name ~= "Button" then
@@ -10852,11 +10862,42 @@ function MissileRack.FindNearestPlayer()
     return bestPlr, bestDist
 end
 
+local function mrSetCollisions(model, canCollide, store)
+    if not model or not model.Parent then return end
+    for _, bp in ipairs(NetOps.queryBaseParts(model)) do
+        if canCollide == nil then
+            if store and store[bp] ~= nil then
+                pcall(function() bp.CanCollide = store[bp] end)
+            end
+        else
+            if store and store[bp] == nil then
+                store[bp] = bp.CanCollide
+            end
+            pcall(function() bp.CanCollide = canCollide end)
+        end
+    end
+end
+
+local function mrModelHasMyOwner(model, part)
+    if part and NetOps.IsPartOwner(part) then return true end
+    if model and model.Parent then
+        local po = model:FindFirstChild("PartOwner", true)
+        if po and po:IsA("StringValue") and po.Value == localPlayer.Name then
+            if part then ToyRuntime.PartOwnerCache[part] = po end
+            return true
+        end
+    end
+    return false
+end
+
 local function mrCleanupEntry(e)
     if not e then return end
     pcall(function() if e.ap then e.ap:Destroy() end end)
     pcall(function() if e.ao then e.ao:Destroy() end end)
     pcall(function() if e.att then e.att:Destroy() end end)
+    if e.model and e.origCollide then
+        pcall(function() mrSetCollisions(e.model, nil, e.origCollide) end)
+    end
     if e.model then
         pcall(function() NetOps.ReleaseOwner(e.root) end)
     end
@@ -10886,22 +10927,81 @@ local function mrCollectCandidateMissiles(usedSet)
     return found
 end
 
+local function mrCollectGrabCandidates(model, initialRoot)
+    local list = {}
+    local seen = {}
+    local function add(p)
+        if p and p:IsA("BasePart") and p.Parent and not p.Anchored and not seen[p] then
+            seen[p] = true
+            table.insert(list, p)
+        end
+    end
+    add(initialRoot)
+    if model and model.Parent then
+        add(model.PrimaryPart)
+        add(model:FindFirstChild("Main"))
+        local ar = initialRoot and initialRoot.AssemblyRootPart
+        add(ar)
+        for _, bp in ipairs(NetOps.queryBaseParts(model)) do
+            if #list >= 5 then break end
+            if bp.CanQuery and not bp.Anchored and bp.Name ~= "Button" then
+                add(bp)
+            end
+        end
+    end
+    return list
+end
+
 local function mrAttachMissile(model, root, slotIdx)
-    pcall(function() RigAssemble.SetCollisions(model, false) end)
+    if not model or not model.Parent then return nil, "model_missing" end
     pcall(function() RigAssemble.ClearMovers(model) end)
-    for _ = 1, 4 do
-        if NetOps.IsPartOwner(root) then break end
-        while not St.unloaded and ToyRuntime.States.Owning do task.wait() end
-        pcall(function() NetOps.ClaimOwner(root, 0.85) end)
-        if NetOps.IsPartOwner(root) then break end
-        task.wait(0.12)
+    local grabCandidates = mrCollectGrabCandidates(model, root)
+    if #grabCandidates == 0 then
+        warn("[MissileRack] Không tìm thấy BasePart để grab trong", model.Name)
+        return nil, "no_grabbable_part"
     end
-    if not NetOps.IsPartOwner(root) then
-        return nil
+
+    local ownedPart = nil
+    for _, cand in ipairs(grabCandidates) do
+        if mrModelHasMyOwner(model, cand) then
+            ownedPart = cand
+            break
+        end
+        for _ = 1, 2 do
+            if not model.Parent or not cand.Parent then break end
+            while not St.unloaded and ToyRuntime.States.Owning do task.wait() end
+            pcall(function() NetOps.DisableEndGrabEarly() end)
+            pcall(function() NetOps.ClaimOwner(cand, 0.7) end)
+            if mrModelHasMyOwner(model, cand) then
+                ownedPart = cand
+                break
+            end
+            task.wait(0.08)
+        end
+        if ownedPart then break end
     end
+
+    if not ownedPart then
+        local myRoot = NetOps.getRootPart()
+        local first = grabCandidates[1]
+        local dist = (myRoot and first) and (myRoot.Position - first.Position).Magnitude or -1
+        local po = model:FindFirstChild("PartOwner", true)
+        local reason = string.format("part=%s, dist=%.1f, owner=%s", first and first.Name or "nil", dist, po and tostring(po.Value) or "nil")
+        warn("[MissileRack] Grab BombMissile thất bại:", reason)
+        return nil, reason
+    end
+
+    local attachRoot = ownedPart.AssemblyRootPart or ownedPart
+    if not attachRoot or not attachRoot.Parent or not attachRoot:IsDescendantOf(model) then
+        attachRoot = ownedPart
+    end
+
+    local origCollide = {}
+    pcall(function() mrSetCollisions(model, false, origCollide) end)
+
     local att = Instance.new("Attachment")
     att.Name = "__BeoMR_Att"
-    att.Parent = root
+    att.Parent = attachRoot
 
     local ap = Instance.new("AlignPosition")
     ap.Name = "__BeoMR_AP"
@@ -10911,8 +11011,8 @@ local function mrAttachMissile(model, root, slotIdx)
     ap.MaxVelocity = math.huge
     ap.Responsiveness = 70
     ap.RigidityEnabled = false
-    ap.Position = root.Position
-    ap.Parent = root
+    ap.Position = attachRoot.Position
+    ap.Parent = attachRoot
 
     local ao = Instance.new("AlignOrientation")
     ao.Name = "__BeoMR_AO"
@@ -10921,24 +11021,25 @@ local function mrAttachMissile(model, root, slotIdx)
     ao.MaxTorque = math.huge
     ao.Responsiveness = 85
     ao.RigidityEnabled = false
-    ao.CFrame = root.CFrame
-    ao.Parent = root
+    ao.CFrame = attachRoot.CFrame
+    ao.Parent = attachRoot
 
     local entry = {
         slot = slotIdx,
         model = model,
-        root = root,
+        root = attachRoot,
         att = att,
         ap = ap,
         ao = ao,
+        origCollide = origCollide,
         mode = "rack",
-        pos = root.Position,
+        pos = attachRoot.Position,
         vel = Vector3.zero,
         targetPlr = nil,
         flightTime = 0,
         launchDelay = 0,
     }
-    return entry
+    return entry, nil
 end
 
 local function mrStep(dt)
@@ -10966,8 +11067,8 @@ local function mrStep(dt)
             local rackWorldPos = (rackCF * CFrame.new(0, -1.2, 0)).Position
 
             if doMaintain then
-                pcall(function() RigAssemble.SetCollisions(e.model, false) end)
-                if not NetOps.IsPartOwner(e.root) and not ToyRuntime.States.Owning then
+                pcall(function() mrSetCollisions(e.model, false, e.origCollide) end)
+                if not mrModelHasMyOwner(e.model, e.root) and not ToyRuntime.States.Owning then
                     task.spawn(function() pcall(NetOps.ClaimOwner, e.root, 0.45) end)
                 end
             end
@@ -11094,6 +11195,7 @@ function MissileRack.SpawnAndEquip()
             end
         end
 
+        local lastReason = nil
         local candidates = mrCollectCandidateMissiles(usedSet)
         local cIdx = 1
         for slot = 1, 3 do
@@ -11104,26 +11206,34 @@ function MissileRack.SpawnAndEquip()
                     cIdx += 1
                     usedSet[picked.model] = true
                     mrSetStatus(string.format("Đang grab BombMissile %d/3...", slot))
-                    attached = mrAttachMissile(picked.model, picked.root, slot)
+                    attached, lastReason = mrAttachMissile(picked.model, picked.root, slot)
                 end
                 if not attached and NetOps.SpawnToy and myRoot then
-                    local slotCfg = RACK_OFFSETS[slot]
-                    local spawnCF = myRoot.CFrame * CFrame.new(slotCfg.pos)
+                    local spawnCF = myRoot.CFrame * CFrame.new((slot - 2) * 3.5, 4, -6)
                     mrSetStatus(string.format("Đang spawn BombMissile %d/3...", slot))
                     local okSp, spawned = pcall(NetOps.SpawnToy, "BombMissile", spawnCF, 1)
                     if okSp and spawned and spawned.Parent then
-                        task.wait(0.15)
                         usedSet[spawned] = true
-                        local spRoot = RigAssemble.FindRoot(spawned)
+                        local spRoot = nil
+                        for _ = 1, 20 do
+                            if not spawned.Parent then break end
+                            spRoot = RigAssemble.FindRoot(spawned)
+                            if spRoot then break end
+                            task.wait(0.05)
+                        end
                         if spRoot then
-                            attached = mrAttachMissile(spawned, spRoot, slot)
+                            attached, lastReason = mrAttachMissile(spawned, spRoot, slot)
+                        else
+                            lastReason = "no_root_after_spawn"
                         end
                     else
                         task.wait(0.3)
                         local newCands = mrCollectCandidateMissiles(usedSet)
                         if newCands[1] then
                             usedSet[newCands[1].model] = true
-                            attached = mrAttachMissile(newCands[1].model, newCands[1].root, slot)
+                            attached, lastReason = mrAttachMissile(newCands[1].model, newCands[1].root, slot)
+                        else
+                            lastReason = "spawn_failed"
                         end
                     end
                 end
@@ -11135,8 +11245,9 @@ function MissileRack.SpawnAndEquip()
         end
 
         MissileRack.spawning = false
-        mrSetStatus(string.format("Tên lửa: %d/3 | %s", count, count > 0 and "Sẵn sàng sau lưng" or "Chưa grab được (đứng gần đồ rồi bấm lại)"))
-        pcall(function() UI:Notify("Bộ Phóng Tên Lửa", string.format("Đã gắn %d/3 BombMissile sau lưng!", count), 3) end)
+        local failInfo = (count == 0 and lastReason) and (" | Lỗi: " .. tostring(lastReason)) or ""
+        mrSetStatus(string.format("Tên lửa: %d/3 | %s", count, count > 0 and "Sẵn sàng sau lưng" or ("Chưa grab được" .. failInfo)))
+        pcall(function() UI:Notify("Bộ Phóng Tên Lửa", string.format("Đã gắn %d/3 BombMissile sau lưng!%s", count, failInfo), count > 0 and 3 or 5) end)
     end)
 end
 
