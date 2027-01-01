@@ -7148,6 +7148,7 @@ function NetOps.spawnMissingToysAsync()
     St.spawningMissing = true
     task.spawn(function()
         local failByToy = {}
+        local spawnedNotAttached = {}
         while not St.unloaded and St.active do
             local _, _, _, filledByName = NetOps.getFilledCounts()
             local targetName = nil
@@ -7158,18 +7159,43 @@ function NetOps.spawnMissingToysAsync()
                 end
             end
             if not targetName then break end
-            local spawned = NetOps.SpawnToy(targetName, nil, 1)
-            if spawned and spawned.Parent then
+            -- Thử nhặt đồ đã có sẵn trước khi spawn mới (tránh spawn trùng vô tận)
+            pcall(NetOps.grabAllAvailableToys)
+            local _, _, _, afterGrab = NetOps.getFilledCounts()
+            if (afterGrab[targetName] or 0) >= (Cfg.REQUIRED_TOYS[targetName] or 1) then
                 failByToy[targetName] = 0
-                while not St.unloaded and St.active and ToyRuntime.States.Owning do task.wait() end
-                if not St.unloaded and St.active and spawned.Parent then
-                    RigAssemble.AttachModel(spawned, true, 0.35)
-                end
+                task.wait()
             else
-                failByToy[targetName] = (failByToy[targetName] or 0) + 1
-                task.wait(0.2)
+                local spawned = NetOps.SpawnToy(targetName, nil, 1)
+                if spawned and spawned.Parent then
+                    task.wait(0.12)
+                    while not St.unloaded and St.active and ToyRuntime.States.Owning do task.wait() end
+                    local attached = false
+                    if not St.unloaded and St.active and spawned.Parent then
+                        attached = RigAssemble.AttachModel(spawned, true, 0.65)
+                        if not attached then
+                            task.wait(0.15)
+                            attached = RigAssemble.AttachModel(spawned, true, 0.65)
+                        end
+                    end
+                    if attached then
+                        failByToy[targetName] = 0
+                    else
+                        failByToy[targetName] = (failByToy[targetName] or 0) + 1
+                        spawnedNotAttached[targetName] = true
+                        if failByToy[targetName] >= 3 then
+                            pcall(function()
+                                UI:Notify("Béo Hub", "Không gắn được: " .. targetName .. " (đã bỏ qua để tránh spawn lặp)", 3)
+                            end)
+                        end
+                        task.wait(0.25)
+                    end
+                else
+                    failByToy[targetName] = (failByToy[targetName] or 0) + 1
+                    task.wait(0.25)
+                end
+                task.wait()
             end
-            task.wait()
         end
         St.spawningMissing = false
     end)
@@ -10649,10 +10675,95 @@ do
     end
 
     
+function JSONDance.BuildTab(window)
+        local danceTab = window:AddTab("<b>Emote / Nhảy</b>", "music", "Chọn điệu nhảy qua vòng tròn Emote 3D")
+        local ctrlGroup = danceTab:AddLeftGroupbox("Vòng tròn Emote 3D", "music")
+        local infoGroup = danceTab:AddRightGroupbox("Trạng thái & File ngoài", "info")
+
+        local initialFiles = updateFileList()
+        SelectedFile = initialFiles[1] or ""
+
+        local fileLabel = infoGroup:AddLabel("Đang chọn: " .. (SelectedFile ~= "" and getDisplayName(SelectedFile) or "Không có"), true)
+        local statusLabel = infoGroup:AddLabel("Thông tin: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-"), true)
+        infoGroup:AddLabel("Đặt thêm file .json / .txt vào thư mục Animations — sẽ tự động hiện trong vòng tròn Emote.", true)
+
+        local function refreshInfoLabels()
+            local fText = "Đang chọn: " .. (SelectedFile ~= "" and getDisplayName(SelectedFile) or "Không có")
+            local sText = "Thông tin: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-")
+            pcall(function()
+                if fileLabel and fileLabel.TextLabel then fileLabel.TextLabel.Text = fText end
+                if statusLabel and statusLabel.TextLabel then statusLabel.TextLabel.Text = sText end
+            end)
+        end
+
+        EmoteWheel.selectedDropdownRef = nil
+        EmoteWheel.refreshInfoFn = refreshInfoLabels
+
+        ctrlGroup:AddButton({
+            Text = "Mở vòng tròn Emote (Wheel)",
+            Tooltip = "Mở vòng tròn 3D hiển thị avatar của bạn với tất cả điệu nhảy",
+            Func = function()
+                JSONDance.OpenWheel()
+            end,
+        })
+
+        ctrlGroup:AddToggle("EmoteWheelFloatToggle", {
+            Text = "Hiện thanh Menu nhanh (Quick Dock)",
+            Tooltip = "Thanh nổi gọn nhẹ: Menu / Emote 3D / Dừng / Thu gọn (kéo thả được)",
+            Default = true,
+            Callback = function(v)
+                EmoteWheel.floatingVisible = v and not JSONDance.unloaded and not St.unloaded
+                ensureWheelGUI()
+                if EmoteWheel.floatingBtn then
+                    EmoteWheel.floatingBtn.Visible = EmoteWheel.floatingVisible
+                end
+            end,
+        })
+
+        ctrlGroup:AddDivider()
+
+        ctrlGroup:AddToggle("DanceLoopToggle", {
+            Text = "Lặp lại liên tục",
+            Tooltip = "Tự động lặp lại bài nhảy đang chọn (không tự nhảy khi mới bật script)",
+            Default = false,
+            Callback = function(v)
+                LoopPlaying = v
+                if v and not Playing and SelectedFile ~= "" then
+                    task.spawn(function() playAnimation(true, true) end)
+                end
+            end,
+        })
+
+        ctrlGroup:AddButton({
+            Text = "Dừng nhảy",
+            Tooltip = "Dừng nhảy và thu hồi Blobman",
+            Func = function() JSONDance.Stop(false) end,
+        })
+
+        infoGroup:AddButton({
+            Text = "Làm mới thư mục Animations",
+            Tooltip = "Quét lại file JSON/TXT mới và cập nhật vòng tròn Emote",
+            Func = function()
+                EmoteWheel.animCache = {}
+                local newList = updateFileList()
+                if #newList > 0 and (SelectedFile == "" or not table.find(newList, SelectedFile)) then
+                    SelectedFile = newList[1]
+                end
+                refreshInfoLabels()
+                if EmoteWheel.visible then updateWheelVisuals() end
+                UI:Notify("Emote Wheel", "Đã cập nhật " .. tostring(#newList) .. " điệu nhảy!", 2)
+            end,
+        })
+    end
+end
+
+
+local MissileRack
+do
 -- ============================================================================
 -- BỘ PHÓNG 3 TÊN LỬA SAU LƯNG (BombMissile: 3.0 x 6.64 x 3.0, offset y=3.26)
 -- ============================================================================
-local MissileRack = {
+MissileRack = {
     enabled = false,
     autoHunt = false,
     selectedName = nil,
@@ -11168,87 +11279,6 @@ function MissileRack.BuildTab(window)
         end)
     end
 end
-
-function JSONDance.BuildTab(window)
-        local danceTab = window:AddTab("<b>Emote / Nhảy</b>", "music", "Chọn điệu nhảy qua vòng tròn Emote 3D")
-        local ctrlGroup = danceTab:AddLeftGroupbox("Vòng tròn Emote 3D", "music")
-        local infoGroup = danceTab:AddRightGroupbox("Trạng thái & File ngoài", "info")
-
-        local initialFiles = updateFileList()
-        SelectedFile = initialFiles[1] or ""
-
-        local fileLabel = infoGroup:AddLabel("Đang chọn: " .. (SelectedFile ~= "" and getDisplayName(SelectedFile) or "Không có"), true)
-        local statusLabel = infoGroup:AddLabel("Thông tin: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-"), true)
-        infoGroup:AddLabel("Đặt thêm file .json / .txt vào thư mục Animations — sẽ tự động hiện trong vòng tròn Emote.", true)
-
-        local function refreshInfoLabels()
-            local fText = "Đang chọn: " .. (SelectedFile ~= "" and getDisplayName(SelectedFile) or "Không có")
-            local sText = "Thông tin: " .. (SelectedFile ~= "" and getFileInfo(SelectedFile) or "-")
-            pcall(function()
-                if fileLabel and fileLabel.TextLabel then fileLabel.TextLabel.Text = fText end
-                if statusLabel and statusLabel.TextLabel then statusLabel.TextLabel.Text = sText end
-            end)
-        end
-
-        EmoteWheel.selectedDropdownRef = nil
-        EmoteWheel.refreshInfoFn = refreshInfoLabels
-
-        ctrlGroup:AddButton({
-            Text = "Mở vòng tròn Emote (Wheel)",
-            Tooltip = "Mở vòng tròn 3D hiển thị avatar của bạn với tất cả điệu nhảy",
-            Func = function()
-                JSONDance.OpenWheel()
-            end,
-        })
-
-        ctrlGroup:AddToggle("EmoteWheelFloatToggle", {
-            Text = "Hiện thanh Menu nhanh (Quick Dock)",
-            Tooltip = "Thanh nổi gọn nhẹ: Menu / Emote 3D / Dừng / Thu gọn (kéo thả được)",
-            Default = true,
-            Callback = function(v)
-                EmoteWheel.floatingVisible = v and not JSONDance.unloaded and not St.unloaded
-                ensureWheelGUI()
-                if EmoteWheel.floatingBtn then
-                    EmoteWheel.floatingBtn.Visible = EmoteWheel.floatingVisible
-                end
-            end,
-        })
-
-        ctrlGroup:AddDivider()
-
-        ctrlGroup:AddToggle("DanceLoopToggle", {
-            Text = "Lặp lại liên tục",
-            Tooltip = "Tự động lặp lại bài nhảy đang chọn (không tự nhảy khi mới bật script)",
-            Default = false,
-            Callback = function(v)
-                LoopPlaying = v
-                if v and not Playing and SelectedFile ~= "" then
-                    task.spawn(function() playAnimation(true, true) end)
-                end
-            end,
-        })
-
-        ctrlGroup:AddButton({
-            Text = "Dừng nhảy",
-            Tooltip = "Dừng nhảy và thu hồi Blobman",
-            Func = function() JSONDance.Stop(false) end,
-        })
-
-        infoGroup:AddButton({
-            Text = "Làm mới thư mục Animations",
-            Tooltip = "Quét lại file JSON/TXT mới và cập nhật vòng tròn Emote",
-            Func = function()
-                EmoteWheel.animCache = {}
-                local newList = updateFileList()
-                if #newList > 0 and (SelectedFile == "" or not table.find(newList, SelectedFile)) then
-                    SelectedFile = newList[1]
-                end
-                refreshInfoLabels()
-                if EmoteWheel.visible then updateWheelVisuals() end
-                UI:Notify("Emote Wheel", "Đã cập nhật " .. tostring(#newList) .. " điệu nhảy!", 2)
-            end,
-        })
-    end
 end
 
 function NetOps.unload()
