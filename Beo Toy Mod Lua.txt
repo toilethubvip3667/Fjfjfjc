@@ -3235,14 +3235,26 @@ do
             BorderSizePixel = 0,
             ZIndex = 12,
         }, main)
-        make("Frame", {
-            Size = UDim2.new(1, 0, 0, 1),
-            Position = UDim2.new(0, 0, 1, -1),
-            BackgroundColor3 = THEME.border,
-            BackgroundTransparency = 0.58,
+        local hdrGlow = make("Frame", {
+            Size = UDim2.new(1, 0, 0, 2),
+            Position = UDim2.new(0, 0, 1, -2),
+            BackgroundColor3 = Color3.new(1, 1, 1),
+            BackgroundTransparency = 0.25,
             BorderSizePixel = 0,
-            ZIndex = 12,
+            ZIndex = 13,
         }, header)
+        local hdrGrad = make("UIGradient", {
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(56, 189, 248)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(168, 85, 247)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(236, 72, 153)),
+            }),
+            Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.85),
+                NumberSequenceKeypoint.new(0.5, 0.15),
+                NumberSequenceKeypoint.new(1, 0.85),
+            }),
+        }, hdrGlow)
 
         -- Dynamic Island title pill
         local island = make("Frame", {
@@ -3546,7 +3558,15 @@ do
                     ZIndex = 12,
                 }, parentCol)
                 make("UICorner", { CornerRadius = UDim.new(0, 17) }, card)
-                local cStroke = make("UIStroke", { Color = THEME.border, Transparency = 0.52, Thickness = 1.1 }, card)
+                make("UIGradient", {
+                    Rotation = 135,
+                    Color = ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 38, 62)),
+                        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(18, 25, 42)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 20, 34)),
+                    }),
+                }, card)
+                local cStroke = make("UIStroke", { Color = THEME.border, Transparency = 0.48, Thickness = 1.1 }, card)
                 make("UIPadding", {
                     PaddingTop = UDim.new(0, 11),
                     PaddingBottom = UDim.new(0, 12),
@@ -8989,6 +9009,12 @@ do
         selectedDropdownRef = nil,
         refreshInfoFn = nil,
         previewElapsed = 0,
+        searchQuery = "",
+        favorites = {},
+        onlyFavs = false,
+        previewSpeed = 1,
+        outerGradRef = nil,
+        hotKeyBound = false,
     }
 
     local WHEEL_DISPLAY_NAMES = {
@@ -9221,7 +9247,18 @@ do
 
     local function updateWheelVisuals()
         if not EmoteWheel.gui then return end
-        EmoteWheel.files = getJSONFiles()
+        local allFiles = getJSONFiles()
+        local q = string.lower(tostring(EmoteWheel.searchQuery or ""))
+        local filtered = {}
+        for _, fn in ipairs(allFiles) do
+            local dn = string.lower(getDisplayName(fn))
+            local passFav = (not EmoteWheel.onlyFavs) or (EmoteWheel.favorites[fn] == true)
+            local passSearch = (q == "") or (string.find(dn, q, 1, true) ~= nil) or (string.find(string.lower(fn), q, 1, true) ~= nil)
+            if passFav and passSearch then
+                table.insert(filtered, fn)
+            end
+        end
+        EmoteWheel.files = filtered
         EmoteWheel.totalPages = math.max(1, math.ceil(#EmoteWheel.files / EmoteWheel.perPage))
         if EmoteWheel.page > EmoteWheel.totalPages then EmoteWheel.page = EmoteWheel.totalPages end
         if EmoteWheel.page < 1 then EmoteWheel.page = 1 end
@@ -9242,10 +9279,11 @@ do
                 slot.label.Text = getDisplayName(fileName)
                 slot.animEntry = getCachedAnim(fileName)
                 local isActive = (SelectedFile == fileName and Playing)
-                slot.stroke.Color = isActive and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(226, 232, 240)
-                slot.stroke.Thickness = isActive and 3.5 or 1.8
-                slot.circle.BackgroundColor3 = isActive and Color3.fromRGB(88, 28, 135) or Color3.fromRGB(20, 24, 34)
-                slot.circle.BackgroundTransparency = isActive and 0.15 or 0.28
+                slot.stroke.Color = isActive and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(186, 230, 253)
+                slot.stroke.Thickness = isActive and 3.2 or 1.5
+                slot.stroke.Transparency = isActive and 0 or 0.35
+                slot.circle.BackgroundColor3 = isActive and Color3.fromRGB(14, 116, 144) or Color3.fromRGB(14, 34, 72)
+                slot.circle.BackgroundTransparency = isActive and 0.22 or 0.62
                 if slot.worldModel and slot.rigData and slot.rigData.charRef ~= Player.Character then
                     pcall(function()
                         if slot.rigData.model then slot.rigData.model:Destroy() end
@@ -9253,6 +9291,11 @@ do
                     local newRig = createMiniR6(slot.worldModel)
                     slot.rigData = newRig
                     slot.parts = newRig
+                end
+                if slot.favBtn then
+                    local isFav = (EmoteWheel.favorites[fileName] == true)
+                    slot.favBtn.Text = isFav and "★" or "☆"
+                    slot.favBtn.TextColor3 = isFav and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(148, 163, 184)
                 end
                 if slot.animEntry then
                     applyPreviewFrame(slot.parts, slot.animEntry, 0)
@@ -9273,7 +9316,10 @@ do
                 stopPreviewLoop()
                 return
             end
-            EmoteWheel.previewElapsed = EmoteWheel.previewElapsed + dt
+            EmoteWheel.previewElapsed = EmoteWheel.previewElapsed + dt * (EmoteWheel.previewSpeed or 1)
+            if EmoteWheel.outerGradRef then
+                EmoteWheel.outerGradRef.Rotation = (EmoteWheel.outerGradRef.Rotation + dt * 28) % 360
+            end
             acc = acc + dt
             if acc < 0.06 then return end -- ~16 FPS mượt mà, nhẹ máy
             acc = 0
@@ -9292,6 +9338,16 @@ do
         if EmoteWheel.visible then
             updateWheelVisuals()
             startPreviewLoop()
+            if EmoteWheel.uiScale then
+                EmoteWheel.uiScale.Scale = (EmoteWheel.baseScale or 1) * 0.84
+                pcall(function()
+                    game:GetService("TweenService"):Create(
+                        EmoteWheel.uiScale,
+                        TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+                        { Scale = EmoteWheel.baseScale or 1 }
+                    ):Play()
+                end)
+            end
         else
             stopPreviewLoop()
         end
@@ -9321,6 +9377,12 @@ do
         dock.Draggable = true
         dock.Parent = sg
         Instance.new("UICorner", dock).CornerRadius = UDim.new(1, 0)
+        local dockGrad = Instance.new("UIGradient", dock)
+        dockGrad.Rotation = 90
+        dockGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 32, 54)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(9, 13, 24)),
+        })
         local dockStroke = Instance.new("UIStroke", dock)
         dockStroke.Color = Color3.fromRGB(56, 189, 248)
         dockStroke.Transparency = 0.35
@@ -9429,10 +9491,10 @@ do
             end
         end)
 
-        -- Khung vòng tròn trung tâm (responsive)
+        -- Khung vòng tròn Holographic xanh băng (giống mẫu screenshot, sắc nét hơn)
         local hub = Instance.new("Frame")
         hub.Name = "WheelHub"
-        hub.Size = UDim2.new(0, 390, 0, 390)
+        hub.Size = UDim2.new(0, 420, 0, 420)
         hub.Position = UDim2.new(0.5, 0, 0.5, 0)
         hub.AnchorPoint = Vector2.new(0.5, 0.5)
         hub.BackgroundTransparency = 1
@@ -9441,32 +9503,90 @@ do
 
         -- Tự động thu nhỏ cho màn hình điện thoại
         local cam = Workspace.CurrentCamera
+        local uiScale = Instance.new("UIScale", hub)
+        local baseWheelScale = 1
         if cam then
             local minSide = math.min(cam.ViewportSize.X, cam.ViewportSize.Y)
-            local uiScale = Instance.new("UIScale", hub)
-            if minSide < 460 then
-                uiScale.Scale = math.clamp(minSide / 460, 0.62, 1)
-            else
-                uiScale.Scale = 1
-            end
+            baseWheelScale = (minSide < 480) and math.clamp(minSide / 480, 0.60, 1) or 1
+        end
+        uiScale.Scale = baseWheelScale
+        EmoteWheel.uiScale = uiScale
+        EmoteWheel.baseScale = baseWheelScale
+
+        -- Đĩa kính xanh holographic lớn bao trọn 8 ô emote
+        local outerRing = Instance.new("Frame")
+        outerRing.Name = "HoloOuterRing"
+        outerRing.Size = UDim2.new(0, 408, 0, 408)
+        outerRing.Position = UDim2.new(0.5, 0, 0.5, 0)
+        outerRing.AnchorPoint = Vector2.new(0.5, 0.5)
+        outerRing.BackgroundColor3 = Color3.fromRGB(29, 78, 216)
+        outerRing.BackgroundTransparency = 0.62
+        outerRing.ZIndex = 2
+        outerRing.Parent = hub
+        Instance.new("UICorner", outerRing).CornerRadius = UDim.new(1, 0)
+
+        local outerGrad = Instance.new("UIGradient", outerRing)
+        EmoteWheel.outerGradRef = outerGrad
+        outerGrad.Rotation = 135
+        outerGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(56, 189, 248)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(37, 99, 235)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(99, 102, 241)),
+        })
+
+        local outerStroke = Instance.new("UIStroke", outerRing)
+        outerStroke.Color = Color3.fromRGB(125, 211, 252)
+        outerStroke.Thickness = 2.8
+        outerStroke.Transparency = 0.15
+
+        -- Vòng vạch chia 8 tia mảnh kiểu sci-fi HUD
+        for i = 1, 8 do
+            local angle = math.rad(-90 + (i - 0.5) * 45)
+            local ray = Instance.new("Frame")
+            ray.Size = UDim2.new(0, 128, 0, 1.5)
+            ray.Position = UDim2.new(0.5, math.cos(angle) * 134, 0.5, math.sin(angle) * 134)
+            ray.AnchorPoint = Vector2.new(0.5, 0.5)
+            ray.Rotation = math.deg(angle)
+            ray.BackgroundColor3 = Color3.fromRGB(186, 230, 253)
+            ray.BackgroundTransparency = 0.58
+            ray.BorderSizePixel = 0
+            ray.ZIndex = 3
+            ray.Parent = hub
         end
 
-        -- Nút trung tâm: Dừng / Số trang (giống 止める 2 / 13)
+        -- Vòng trong phát sáng nhẹ tách biệt tâm
+        local innerRing = Instance.new("Frame")
+        innerRing.Name = "HoloInnerRing"
+        innerRing.Size = UDim2.new(0, 148, 0, 148)
+        innerRing.Position = UDim2.new(0.5, 0, 0.5, 0)
+        innerRing.AnchorPoint = Vector2.new(0.5, 0.5)
+        innerRing.BackgroundColor3 = Color3.fromRGB(10, 20, 42)
+        innerRing.BackgroundTransparency = 0.52
+        innerRing.ZIndex = 3
+        innerRing.Parent = hub
+        Instance.new("UICorner", innerRing).CornerRadius = UDim.new(1, 0)
+        local innerStroke = Instance.new("UIStroke", innerRing)
+        innerStroke.Color = Color3.fromRGB(125, 211, 252)
+        innerStroke.Thickness = 1.8
+        innerStroke.Transparency = 0.35
+
+        -- Nút trung tâm: Dừng / Đóng + số trang
         local centerBtn = Instance.new("TextButton")
         centerBtn.Name = "CenterStopBtn"
-        centerBtn.Size = UDim2.new(0, 108, 0, 108)
+        centerBtn.Size = UDim2.new(0, 114, 0, 114)
         centerBtn.Position = UDim2.new(0.5, 0, 0.5, 0)
         centerBtn.AnchorPoint = Vector2.new(0.5, 0.5)
-        centerBtn.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
-        centerBtn.BackgroundTransparency = 0.12
+        centerBtn.BackgroundColor3 = Color3.fromRGB(8, 16, 36)
+        centerBtn.BackgroundTransparency = 0.16
         centerBtn.Text = ""
         centerBtn.AutoButtonColor = true
-        centerBtn.ZIndex = 5
+        centerBtn.ZIndex = 6
         centerBtn.Parent = hub
         Instance.new("UICorner", centerBtn).CornerRadius = UDim.new(1, 0)
         local cStroke = Instance.new("UIStroke", centerBtn)
-        cStroke.Color = Color3.fromRGB(148, 163, 184)
-        cStroke.Thickness = 2
+        cStroke.Color = Color3.fromRGB(56, 189, 248)
+        cStroke.Thickness = 2.2
+        cStroke.Transparency = 0.15
 
         local cTitle = Instance.new("TextLabel")
         cTitle.Size = UDim2.new(1, -10, 0, 28)
@@ -9474,23 +9594,23 @@ do
         cTitle.AnchorPoint = Vector2.new(0.5, 0.5)
         cTitle.BackgroundTransparency = 1
         cTitle.Font = Enum.Font.GothamBold
-        cTitle.TextSize = 20
-        cTitle.TextColor3 = Color3.new(1, 1, 1)
+        cTitle.TextSize = 19
+        cTitle.TextColor3 = Color3.fromRGB(240, 249, 255)
         cTitle.Text = "Đóng"
-        cTitle.ZIndex = 6
+        cTitle.ZIndex = 7
         cTitle.Parent = centerBtn
         EmoteWheel.centerTitle = cTitle
 
         local cPage = Instance.new("TextLabel")
-        cPage.Size = UDim2.new(1, -10, 0, 24)
+        cPage.Size = UDim2.new(1, -10, 0, 22)
         cPage.Position = UDim2.new(0.5, 0, 0.65, 0)
         cPage.AnchorPoint = Vector2.new(0.5, 0.5)
         cPage.BackgroundTransparency = 1
         cPage.Font = Enum.Font.GothamSemibold
-        cPage.TextSize = 16
-        cPage.TextColor3 = Color3.fromRGB(203, 213, 225)
+        cPage.TextSize = 14
+        cPage.TextColor3 = Color3.fromRGB(125, 211, 252)
         cPage.Text = "1 / 1"
-        cPage.ZIndex = 6
+        cPage.ZIndex = 7
         cPage.Parent = centerBtn
         EmoteWheel.centerPage = cPage
 
@@ -9506,21 +9626,21 @@ do
         -- Nút lật trang trái / phải
         local function makePageBtn(text, xOffset, delta)
             local b = Instance.new("TextButton")
-            b.Size = UDim2.new(0, 36, 0, 36)
+            b.Size = UDim2.new(0, 34, 0, 34)
             b.Position = UDim2.new(0.5, xOffset, 0.5, 0)
             b.AnchorPoint = Vector2.new(0.5, 0.5)
-            b.BackgroundColor3 = Color3.fromRGB(30, 41, 59)
-            b.BackgroundTransparency = 0.15
+            b.BackgroundColor3 = Color3.fromRGB(12, 24, 48)
+            b.BackgroundTransparency = 0.14
             b.Text = text
             b.Font = Enum.Font.GothamBold
             b.TextSize = 20
-            b.TextColor3 = Color3.new(1, 1, 1)
-            b.ZIndex = 7
+            b.TextColor3 = Color3.fromRGB(186, 230, 253)
+            b.ZIndex = 8
             b.Parent = hub
             Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
             local s = Instance.new("UIStroke", b)
-            s.Color = Color3.fromRGB(148, 163, 184)
-            s.Thickness = 1.2
+            s.Color = Color3.fromRGB(56, 189, 248)
+            s.Thickness = 1.4
             b.MouseButton1Click:Connect(function()
                 EmoteWheel.page = EmoteWheel.page + delta
                 if EmoteWheel.page < 1 then EmoteWheel.page = EmoteWheel.totalPages end
@@ -9528,13 +9648,13 @@ do
                 updateWheelVisuals()
             end)
         end
-        makePageBtn("‹", -72, -1)
-        makePageBtn("›", 72, 1)
+        makePageBtn("‹", -76, -1)
+        makePageBtn("›", 76, 1)
 
-        -- Nút đóng (×) góc trên phải của vòng tròn
+        -- Nút đóng (×) gọn góc trên phải
         local closeBtn = Instance.new("TextButton")
         closeBtn.Size = UDim2.new(0, 34, 0, 34)
-        closeBtn.Position = UDim2.new(1, -18, 0, 18)
+        closeBtn.Position = UDim2.new(1, -22, 0, 22)
         closeBtn.AnchorPoint = Vector2.new(0.5, 0.5)
         closeBtn.BackgroundColor3 = Color3.fromRGB(15, 23, 42)
         closeBtn.BackgroundTransparency = 0.15
@@ -9542,7 +9662,7 @@ do
         closeBtn.Font = Enum.Font.GothamBold
         closeBtn.TextSize = 20
         closeBtn.TextColor3 = Color3.fromRGB(248, 113, 113)
-        closeBtn.ZIndex = 8
+        closeBtn.ZIndex = 9
         closeBtn.Parent = hub
         Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(1, 0)
         local xStroke = Instance.new("UIStroke", closeBtn)
@@ -9552,9 +9672,143 @@ do
             setWheelVisible(false)
         end)
 
-        -- Tạo 8 ô tròn quanh tâm với ViewportFrame 3D
+        -- Thanh công cụ HUD phía trên vòng tròn (Tìm nhanh + Lọc Yêu thích)
+        local topBar = Instance.new("Frame")
+        topBar.Size = UDim2.new(0, 340, 0, 36)
+        topBar.Position = UDim2.new(0.5, 0, 0, -48)
+        topBar.AnchorPoint = Vector2.new(0.5, 0)
+        topBar.BackgroundColor3 = Color3.fromRGB(8, 15, 32)
+        topBar.BackgroundTransparency = 0.14
+        topBar.ZIndex = 9
+        topBar.Parent = hub
+        Instance.new("UICorner", topBar).CornerRadius = UDim.new(1, 0)
+        local tbStroke = Instance.new("UIStroke", topBar)
+        tbStroke.Color = Color3.fromRGB(56, 189, 248)
+        tbStroke.Transparency = 0.35
+        tbStroke.Thickness = 1.4
+
+        local searchBox = Instance.new("TextBox")
+        searchBox.Size = UDim2.new(1, -118, 1, -8)
+        searchBox.Position = UDim2.new(0, 14, 0.5, 0)
+        searchBox.AnchorPoint = Vector2.new(0, 0.5)
+        searchBox.BackgroundTransparency = 1
+        searchBox.PlaceholderText = "Tìm nhanh emote... (phím G)"
+        searchBox.PlaceholderColor3 = Color3.fromRGB(148, 163, 184)
+        searchBox.Text = ""
+        searchBox.ClearTextOnFocus = false
+        searchBox.Font = Enum.Font.GothamMedium
+        searchBox.TextSize = 12
+        searchBox.TextColor3 = Color3.fromRGB(240, 249, 255)
+        searchBox.TextXAlignment = Enum.TextXAlignment.Left
+        searchBox.ZIndex = 10
+        searchBox.Parent = topBar
+        searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+            EmoteWheel.searchQuery = searchBox.Text
+            EmoteWheel.page = 1
+            if EmoteWheel.visible then updateWheelVisuals() end
+        end)
+
+        local favFilterBtn = Instance.new("TextButton")
+        favFilterBtn.Size = UDim2.new(0, 94, 0, 26)
+        favFilterBtn.Position = UDim2.new(1, -6, 0.5, 0)
+        favFilterBtn.AnchorPoint = Vector2.new(1, 0.5)
+        favFilterBtn.BackgroundColor3 = Color3.fromRGB(24, 36, 62)
+        favFilterBtn.Text = "★ Yêu thích"
+        favFilterBtn.Font = Enum.Font.GothamBold
+        favFilterBtn.TextSize = 11
+        favFilterBtn.TextColor3 = Color3.fromRGB(226, 232, 240)
+        favFilterBtn.ZIndex = 10
+        favFilterBtn.Parent = topBar
+        Instance.new("UICorner", favFilterBtn).CornerRadius = UDim.new(1, 0)
+        favFilterBtn.MouseButton1Click:Connect(function()
+            EmoteWheel.onlyFavs = not EmoteWheel.onlyFavs
+            favFilterBtn.BackgroundColor3 = EmoteWheel.onlyFavs and Color3.fromRGB(234, 179, 8) or Color3.fromRGB(24, 36, 62)
+            favFilterBtn.TextColor3 = EmoteWheel.onlyFavs and Color3.fromRGB(15, 23, 42) or Color3.fromRGB(226, 232, 240)
+            EmoteWheel.page = 1
+            updateWheelVisuals()
+        end)
+
+        -- Thanh công cụ HUD phía dưới vòng tròn (Tốc độ xem thử + Ngẫu nhiên)
+        local botBar = Instance.new("Frame")
+        botBar.Size = UDim2.new(0, 326, 0, 34)
+        botBar.Position = UDim2.new(0.5, 0, 1, 14)
+        botBar.AnchorPoint = Vector2.new(0.5, 0)
+        botBar.BackgroundColor3 = Color3.fromRGB(8, 15, 32)
+        botBar.BackgroundTransparency = 0.14
+        botBar.ZIndex = 9
+        botBar.Parent = hub
+        Instance.new("UICorner", botBar).CornerRadius = UDim.new(1, 0)
+        local bbStroke = Instance.new("UIStroke", botBar)
+        bbStroke.Color = Color3.fromRGB(56, 189, 248)
+        bbStroke.Transparency = 0.35
+        bbStroke.Thickness = 1.4
+        local bbLayout = Instance.new("UIListLayout", botBar)
+        bbLayout.FillDirection = Enum.FillDirection.Horizontal
+        bbLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        bbLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        bbLayout.Padding = UDim.new(0, 6)
+
+        local speedBtns = {}
+        for _, sp in ipairs({ 0.5, 1, 1.5, 2 }) do
+            local sb = Instance.new("TextButton")
+            sb.Size = UDim2.new(0, 44, 0, 24)
+            sb.BackgroundColor3 = (sp == 1) and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(24, 36, 62)
+            sb.Text = tostring(sp) .. "×"
+            sb.Font = Enum.Font.GothamBold
+            sb.TextSize = 11
+            sb.TextColor3 = (sp == 1) and Color3.fromRGB(8, 12, 20) or Color3.fromRGB(226, 232, 240)
+            sb.ZIndex = 10
+            sb.Parent = botBar
+            Instance.new("UICorner", sb).CornerRadius = UDim.new(1, 0)
+            speedBtns[sp] = sb
+            sb.MouseButton1Click:Connect(function()
+                EmoteWheel.previewSpeed = sp
+                for val, btnRef in pairs(speedBtns) do
+                    btnRef.BackgroundColor3 = (val == sp) and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(24, 36, 62)
+                    btnRef.TextColor3 = (val == sp) and Color3.fromRGB(8, 12, 20) or Color3.fromRGB(226, 232, 240)
+                end
+            end)
+        end
+
+        local randBtn = Instance.new("TextButton")
+        randBtn.Size = UDim2.new(0, 96, 0, 24)
+        randBtn.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
+        randBtn.Text = "🎲 Ngẫu nhiên"
+        randBtn.Font = Enum.Font.GothamBold
+        randBtn.TextSize = 11
+        randBtn.TextColor3 = Color3.new(1, 1, 1)
+        randBtn.ZIndex = 10
+        randBtn.Parent = botBar
+        Instance.new("UICorner", randBtn).CornerRadius = UDim.new(1, 0)
+        randBtn.MouseButton1Click:Connect(function()
+            local pool = getJSONFiles()
+            if #pool == 0 then return end
+            SelectedFile = pool[math.random(1, #pool)]
+            if EmoteWheel.refreshInfoFn then pcall(EmoteWheel.refreshInfoFn) end
+            LoopPlaying = true
+            if Library and Library.Toggles and Library.Toggles.DanceLoopToggle then
+                pcall(function() Library.Toggles.DanceLoopToggle:SetValue(true, true) end)
+            end
+            task.spawn(function() playAnimation(true, true) end)
+            setWheelVisible(false)
+        end)
+
+        -- Phím tắt toàn cục: G để mở/đóng nhanh vòng tròn Emote, Escape để đóng
+        if not EmoteWheel.hotKeyBound then
+            EmoteWheel.hotKeyBound = true
+            UserInputService.InputBegan:Connect(function(inp, gpe)
+                if gpe or JSONDance.unloaded or St.unloaded then return end
+                if inp.KeyCode == Enum.KeyCode.G then
+                    setWheelVisible(not EmoteWheel.visible)
+                elseif inp.KeyCode == Enum.KeyCode.Escape and EmoteWheel.visible then
+                    setWheelVisible(false)
+                end
+            end)
+        end
+
+        -- 8 ô emote nằm gọn trong đĩa xanh holographic với avatar bản thân 3D trực tiếp
         EmoteWheel.slots = {}
-        local radius = 148
+        local radius = 140
         for i = 1, EmoteWheel.perPage do
             local angle = math.rad(-90 + (i - 1) * (360 / EmoteWheel.perPage))
             local px = math.cos(angle) * radius
@@ -9562,37 +9816,38 @@ do
 
             local container = Instance.new("Frame")
             container.Name = "Slot_" .. i
-            container.Size = UDim2.new(0, 96, 0, 112)
+            container.Size = UDim2.new(0, 94, 0, 106)
             container.Position = UDim2.new(0.5, px, 0.5, py)
             container.AnchorPoint = Vector2.new(0.5, 0.5)
             container.BackgroundTransparency = 1
-            container.ZIndex = 4
+            container.ZIndex = 5
             container.Parent = hub
 
             local circle = Instance.new("TextButton")
             circle.Size = UDim2.new(0, 82, 0, 82)
             circle.Position = UDim2.new(0.5, 0, 0, 0)
             circle.AnchorPoint = Vector2.new(0.5, 0)
-            circle.BackgroundColor3 = Color3.fromRGB(20, 24, 34)
-            circle.BackgroundTransparency = 0.28
+            circle.BackgroundColor3 = Color3.fromRGB(14, 34, 72)
+            circle.BackgroundTransparency = 0.62
             circle.Text = ""
             circle.AutoButtonColor = false
             circle.ClipsDescendants = true
-            circle.ZIndex = 4
+            circle.ZIndex = 5
             circle.Parent = container
             Instance.new("UICorner", circle).CornerRadius = UDim.new(1, 0)
 
             local stroke = Instance.new("UIStroke", circle)
-            stroke.Color = Color3.fromRGB(226, 232, 240)
-            stroke.Thickness = 1.8
+            stroke.Color = Color3.fromRGB(186, 230, 253)
+            stroke.Thickness = 1.5
+            stroke.Transparency = 0.35
 
             local vpf = Instance.new("ViewportFrame")
             vpf.Size = UDim2.new(1, 0, 1, 0)
             vpf.BackgroundTransparency = 1
-            vpf.Ambient = Color3.fromRGB(210, 220, 240)
+            vpf.Ambient = Color3.fromRGB(220, 232, 255)
             vpf.LightColor = Color3.new(1, 1, 1)
             vpf.LightDirection = Vector3.new(-1, -1, -1)
-            vpf.ZIndex = 4
+            vpf.ZIndex = 5
             vpf.Parent = circle
 
             local wm = Instance.new("WorldModel")
@@ -9606,43 +9861,73 @@ do
             vpf.CurrentCamera = vcam
 
             local nameLbl = Instance.new("TextLabel")
-            nameLbl.Size = UDim2.new(1, 16, 0, 24)
-            nameLbl.Position = UDim2.new(0.5, 0, 0, 84)
+            nameLbl.Size = UDim2.new(1, 18, 0, 22)
+            nameLbl.Position = UDim2.new(0.5, 0, 0, 82)
             nameLbl.AnchorPoint = Vector2.new(0.5, 0)
-            nameLbl.BackgroundColor3 = Color3.fromRGB(10, 15, 26)
-            nameLbl.BackgroundTransparency = 0.35
-            nameLbl.Font = Enum.Font.GothamSemibold
+            nameLbl.BackgroundColor3 = Color3.fromRGB(7, 15, 32)
+            nameLbl.BackgroundTransparency = 0.32
+            nameLbl.Font = Enum.Font.GothamBold
             nameLbl.TextSize = 11
-            nameLbl.TextColor3 = Color3.new(1, 1, 1)
+            nameLbl.TextColor3 = Color3.fromRGB(240, 249, 255)
+            nameLbl.TextStrokeTransparency = 0.55
             nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
             nameLbl.Text = ""
-            nameLbl.ZIndex = 5
+            nameLbl.ZIndex = 6
             nameLbl.Parent = container
-            Instance.new("UICorner", nameLbl).CornerRadius = UDim.new(0, 6)
+            Instance.new("UICorner", nameLbl).CornerRadius = UDim.new(1, 0)
+
+            local favBtn = Instance.new("TextButton")
+            favBtn.Size = UDim2.new(0, 22, 0, 22)
+            favBtn.Position = UDim2.new(1, -6, 0, 4)
+            favBtn.AnchorPoint = Vector2.new(1, 0)
+            favBtn.BackgroundColor3 = Color3.fromRGB(8, 16, 36)
+            favBtn.BackgroundTransparency = 0.2
+            favBtn.Font = Enum.Font.GothamBold
+            favBtn.TextSize = 13
+            favBtn.Text = "☆"
+            favBtn.TextColor3 = Color3.fromRGB(148, 163, 184)
+            favBtn.ZIndex = 7
+            favBtn.Parent = container
+            Instance.new("UICorner", favBtn).CornerRadius = UDim.new(1, 0)
+            local fbS = Instance.new("UIStroke", favBtn)
+            fbS.Color = Color3.fromRGB(56, 189, 248)
+            fbS.Transparency = 0.55
+            fbS.Thickness = 1
 
             local slotData = {
                 container = container,
                 circle = circle,
                 stroke = stroke,
                 label = nameLbl,
+                favBtn = favBtn,
                 worldModel = wm,
                 rigData = rigData,
                 parts = rigData,
                 fileName = nil,
                 animEntry = nil,
             }
+            favBtn.MouseButton1Click:Connect(function()
+                if not slotData.fileName then return end
+                EmoteWheel.favorites[slotData.fileName] = not EmoteWheel.favorites[slotData.fileName]
+                EmoteWheel.page = 1
+                updateWheelVisuals()
+            end)
             table.insert(EmoteWheel.slots, slotData)
 
             circle.MouseEnter:Connect(function()
                 if not (SelectedFile == slotData.fileName and Playing) then
                     stroke.Color = Color3.fromRGB(56, 189, 248)
                     stroke.Thickness = 2.8
+                    stroke.Transparency = 0.05
+                    circle.BackgroundTransparency = 0.32
                 end
             end)
             circle.MouseLeave:Connect(function()
                 local isActive = (SelectedFile == slotData.fileName and Playing)
-                stroke.Color = isActive and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(226, 232, 240)
-                stroke.Thickness = isActive and 3.5 or 1.8
+                stroke.Color = isActive and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(186, 230, 253)
+                stroke.Thickness = isActive and 3.2 or 1.5
+                stroke.Transparency = isActive and 0 or 0.35
+                circle.BackgroundTransparency = isActive and 0.22 or 0.62
             end)
 
             circle.MouseButton1Click:Connect(function()
@@ -9656,7 +9941,7 @@ do
                 end
                 LoopPlaying = true
                 if Library and Library.Toggles and Library.Toggles.DanceLoopToggle then
-                    pcall(function() Library.Toggles.DanceLoopToggle:SetValue(true) end)
+                    pcall(function() Library.Toggles.DanceLoopToggle:SetValue(true, true) end)
                 end
                 task.spawn(function() playAnimation(true, true) end)
                 setWheelVisible(false)
@@ -9728,8 +10013,8 @@ do
 
         ctrlGroup:AddToggle("DanceLoopToggle", {
             Text = "Lặp lại liên tục",
-            Tooltip = "Tự động lặp lại bài nhảy đang chọn",
-            Default = true,
+            Tooltip = "Tự động lặp lại bài nhảy đang chọn (không tự nhảy khi mới bật script)",
+            Default = false,
             Callback = function(v)
                 LoopPlaying = v
                 if v and not Playing and SelectedFile ~= "" then
