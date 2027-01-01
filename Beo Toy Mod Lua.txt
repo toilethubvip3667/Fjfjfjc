@@ -6904,7 +6904,7 @@ function RigAssemble.EnsureMovers(model, rootPart)
         auraAlignPos.Mode = Enum.PositionAlignmentMode.OneAttachment
         auraAlignPos.ApplyAtCenterOfMass = true
         auraAlignPos.MaxForce = math.huge
-        auraAlignPos.MaxVelocity = (model.Name == "BombMissile") and 34 or math.huge
+        auraAlignPos.MaxVelocity = math.huge
         auraAlignPos.RigidityEnabled = false
         auraAlignPos.Parent = root
         local auraAlignOri = root:FindFirstChild("AuraAlignOri") or Instance.new("AlignOrientation")
@@ -6918,18 +6918,15 @@ function RigAssemble.EnsureMovers(model, rootPart)
         mover = { Root = root, Attachment = auraAttachment, Position = auraAlignPos, Orientation = auraAlignOri, Parts = {} }
         RigAssemble.Movers[model] = mover
     end
-    local isMissile = (model.Name == "BombMissile")
-    local resp = isMissile and 38 or (RigConfig.Responsiveness or 55)
+    local resp = RigConfig.Responsiveness or 55
     if mover.Responsiveness ~= resp then
         mover.Position.Responsiveness = resp
-        mover.Position.MaxVelocity = isMissile and 34 or math.huge
-        mover.Orientation.Responsiveness = isMissile and 70 or 200
+        mover.Orientation.Responsiveness = 200
         mover.Responsiveness = resp
     end
-    local wantCol = isMissile and false or RigConfig.Collisions
-    if mover.Collisions ~= wantCol then
-        RigAssemble.SetCollisions(model, wantCol)
-        mover.Collisions = wantCol
+    if mover.Collisions ~= RigConfig.Collisions then
+        RigAssemble.SetCollisions(model, RigConfig.Collisions)
+        mover.Collisions = RigConfig.Collisions
     end
     return mover.Position, mover.Orientation, root, mover
 end
@@ -10911,8 +10908,8 @@ local function mrAttachMissile(model, root, slotIdx)
     ap.Mode = Enum.PositionAlignmentMode.OneAttachment
     ap.Attachment0 = att
     ap.MaxForce = math.huge
-    ap.MaxVelocity = 38
-    ap.Responsiveness = 50
+    ap.MaxVelocity = math.huge
+    ap.Responsiveness = 70
     ap.RigidityEnabled = false
     ap.Position = root.Position
     ap.Parent = root
@@ -10976,8 +10973,8 @@ local function mrStep(dt)
             end
 
             if e.mode == "rack" then
-                e.ap.MaxVelocity = 45
-                e.ap.Responsiveness = 55
+                e.ap.MaxVelocity = math.huge
+                e.ap.Responsiveness = 70
                 e.pos = rackWorldPos
                 e.ap.Position = rackWorldPos
                 e.ao.CFrame = rackCF
