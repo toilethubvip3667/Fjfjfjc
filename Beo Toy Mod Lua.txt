@@ -2649,6 +2649,593 @@ local ModelDefs = {
                 snakeMinZ = 0,
         },
     },
+    ["Nhện Cầu"] = {
+Cfg = {
+  MODEL_TITLE = "Nhện Cầu",
+  MODE = "vehicle",
+  MOTION = "json",
+  USE_TRAIL = false,
+  lockHeading = false,
+  autoTurnToMove = true,
+  IS_TOUCH_DEVICE = Svc.UserInputService.TouchEnabled,
+  mobilePadEnabled = Svc.UserInputService.TouchEnabled and (not Svc.UserInputService.MouseEnabled),
+  CAM_TOUCH_SENSITIVITY = 0.42,
+  BODY_BOB_AMP = 0,
+  BODY_BOB_SPEED = 6,
+  REQ_PALLET = 38,
+  REQ_LADDER = 12,
+  REQUIRED_TOYS = { ["PalletLightBrown"] = 38, ["LadderLightBrown"] = 12 },
+  TOTAL = 50,
+  MODEL_CENTER_OFFSET = Vector3.new(0.00, 20.91, 0.00),
+  MODEL_HALF_WIDTH = 23.94,
+  heightOffset = 0,
+  moveSpeed = 42,
+  sprintMultiplier = 1.65,
+  turnResponsiveness = 11,
+  turnRateDeg = 180,
+  turretRateDeg = 260,
+  groundFollow = true,
+  BARREL_PIVOT_Y = 8,
+  BARREL_PIVOT_Z = 0,
+  BARREL_MIN = math.rad(-35),
+  BARREL_MAX = math.rad(55),
+  BARREL_RATE = math.rad(180),
+  JUMP_IMPULSE = 54,
+  GRAVITY_ACCEL = 100,
+  FLIGHT_VERT_SPEED = 32,
+  camDist = 65,
+  CAM_SENSITIVITY = 0.30,
+  CAM_KEY_TURN_DEG = 110,
+  CAM_PITCH_MIN = -80,
+  CAM_PITCH_MAX = 80,
+  DEFAULT_FOV = 70,
+  MAX_ACTION_DIST = 88,
+  RENDER_BIND_NAME = "__SpiderBallMech_FreeCam",
+  OWNER_STEP_KEY = "__SpiderBallMech_TBClient",
+  SPAWN_RENDER_NAME = "__SpiderBallMech_STClient",
+  ACTION_NAME = "__SpiderBallMech_Keys",
+  FORMATION_SLOT = 0,
+  FORMATION_COUNT = 1,
+  FORMATION_KEY = "",
+},
+layout = {
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 13.02, -0.23), rot = Vector3.new(-1.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 13.02, -0.23, -1.0, 0.0, 0.0, 0), id = "shell_01_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(2.25, 10.78, -6.91), rot = Vector3.new(-34.0, -18.0, 0.0), pitchFix = 0, cf = partCF(2.25, 10.78, -6.91, -34.0, -18.0, 0.0, 0), id = "shell_02_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(7.31, 10.84, 0.00), rot = Vector3.new(-34.0, -90.0, 0.0), pitchFix = 0, cf = partCF(7.31, 10.84, 0.00, -34.0, -90.0, 0.0, 0), id = "shell_03_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(2.25, 10.78, 6.91), rot = Vector3.new(-34.0, -162.0, 0.0), pitchFix = 0, cf = partCF(2.25, 10.78, 6.91, -34.0, -162.0, 0.0, 0), id = "shell_04_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-5.92, 10.84, 4.30), rot = Vector3.new(-34.0, 126.0, 0.0), pitchFix = 0, cf = partCF(-5.92, 10.84, 4.30, -34.0, 126.0, 0.0, 0), id = "shell_05_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-5.88, 10.78, -4.27), rot = Vector3.new(-34.0, 54.0, 0.0), pitchFix = 0, cf = partCF(-5.88, 10.78, -4.27, -34.0, 54.0, 0.0, 0), id = "shell_06_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 5.29, -11.88), rot = Vector3.new(-66.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 5.29, -11.88, -66.0, 0.0, 0.0, 0), id = "shell_07_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(7.68, 5.32, -9.15), rot = Vector3.new(-66.0, -40.0, 0.0), pitchFix = 0, cf = partCF(7.68, 5.32, -9.15, -66.0, -40.0, 0.0, 0), id = "shell_08_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(11.70, 5.29, -2.06), rot = Vector3.new(-66.0, -80.0, 0.0), pitchFix = 0, cf = partCF(11.70, 5.29, -2.06, -66.0, -80.0, 0.0, 0), id = "shell_09_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(10.35, 5.32, 5.97), rot = Vector3.new(-66.0, -120.0, 0.0), pitchFix = 0, cf = partCF(10.35, 5.32, 5.97, -66.0, -120.0, 0.0, 0), id = "shell_10_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(4.06, 5.29, 11.16), rot = Vector3.new(-66.0, -160.0, 0.0), pitchFix = 0, cf = partCF(4.06, 5.29, 11.16, -66.0, -160.0, 0.0, 0), id = "shell_11_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-4.09, 5.32, 11.23), rot = Vector3.new(-66.0, 160.0, 0.0), pitchFix = 0, cf = partCF(-4.09, 5.32, 11.23, -66.0, 160.0, 0.0, 0), id = "shell_12_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-10.28, 5.29, 5.94), rot = Vector3.new(-66.0, 120.0, 0.0), pitchFix = 0, cf = partCF(-10.28, 5.29, 5.94, -66.0, 120.0, 0.0, 0), id = "shell_13_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-11.77, 5.32, -2.07), rot = Vector3.new(-66.0, 80.0, 0.0), pitchFix = 0, cf = partCF(-11.77, 5.32, -2.07, -66.0, 80.0, 0.0, 0), id = "shell_14_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-7.63, 5.29, -9.10), rot = Vector3.new(-66.0, 40.0, 0.0), pitchFix = 0, cf = partCF(-7.63, 5.29, -9.10, -66.0, 40.0, 0.0, 0), id = "shell_15_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(3.98, -1.81, -12.24), rot = Vector3.new(-82.0, 162.0, 180.0), pitchFix = 0, cf = partCF(3.98, -1.81, -12.24, -82.0, 162.0, 180.0, 0), id = "shell_16_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(10.48, -1.82, -7.61), rot = Vector3.new(-82.0, 126.0, 180.0), pitchFix = 0, cf = partCF(10.48, -1.82, -7.61, -82.0, 126.0, 180.0, 0), id = "shell_17_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(12.87, -1.81, 0.00), rot = Vector3.new(-82.0, 90.0, 180.0), pitchFix = 0, cf = partCF(12.87, -1.81, 0.00, -82.0, 90.0, 180.0, 0), id = "shell_18_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(10.48, -1.82, 7.61), rot = Vector3.new(-82.0, 54.0, 180.0), pitchFix = 0, cf = partCF(10.48, -1.82, 7.61, -82.0, 54.0, 180.0, 0), id = "shell_19_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(3.98, -1.81, 12.24), rot = Vector3.new(-82.0, 18.0, 180.0), pitchFix = 0, cf = partCF(3.98, -1.81, 12.24, -82.0, 18.0, 180.0, 0), id = "shell_20_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-4.00, -1.82, 12.32), rot = Vector3.new(-82.0, -18.0, -180.0), pitchFix = 0, cf = partCF(-4.00, -1.82, 12.32, -82.0, -18.0, -180.0, 0), id = "shell_21_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-10.41, -1.81, 7.57), rot = Vector3.new(-82.0, -54.0, 180.0), pitchFix = 0, cf = partCF(-10.41, -1.81, 7.57, -82.0, -54.0, 180.0, 0), id = "shell_22_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-12.95, -1.82, 0.00), rot = Vector3.new(-82.0, -90.0, 180.0), pitchFix = 0, cf = partCF(-12.95, -1.82, 0.00, -82.0, -90.0, 180.0, 0), id = "shell_23_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-10.41, -1.81, -7.57), rot = Vector3.new(-82.0, -126.0, 180.0), pitchFix = 0, cf = partCF(-10.41, -1.81, -7.57, -82.0, -126.0, 180.0, 0), id = "shell_24_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-4.00, -1.82, -12.32), rot = Vector3.new(-82.0, -162.0, 180.0), pitchFix = 0, cf = partCF(-4.00, -1.82, -12.32, -82.0, -162.0, 180.0, 0), id = "shell_25_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(1.07, -8.00, -10.19), rot = Vector3.new(-52.0, 174.0, 180.0), pitchFix = 0, cf = partCF(1.07, -8.00, -10.19, -52.0, 174.0, 180.0, 0), id = "shell_26_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(8.01, -8.05, -6.49), rot = Vector3.new(-52.0, 129.0, -180.0), pitchFix = 0, cf = partCF(8.01, -8.05, -6.49, -52.0, 129.0, -180.0, 0), id = "shell_27_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(10.19, -8.00, 1.07), rot = Vector3.new(-52.0, 84.0, 180.0), pitchFix = 0, cf = partCF(10.19, -8.00, 1.07, -52.0, 84.0, 180.0, 0), id = "shell_28_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(6.49, -8.05, 8.01), rot = Vector3.new(-52.0, 39.0, 180.0), pitchFix = 0, cf = partCF(6.49, -8.05, 8.01, -52.0, 39.0, 180.0, 0), id = "shell_29_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-1.07, -8.00, 10.19), rot = Vector3.new(-52.0, -6.0, -180.0), pitchFix = 0, cf = partCF(-1.07, -8.00, 10.19, -52.0, -6.0, -180.0, 0), id = "shell_30_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-8.01, -8.05, 6.49), rot = Vector3.new(-52.0, -51.0, 180.0), pitchFix = 0, cf = partCF(-8.01, -8.05, 6.49, -52.0, -51.0, 180.0, 0), id = "shell_31_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-10.19, -8.00, -1.07), rot = Vector3.new(-52.0, -96.0, -180.0), pitchFix = 0, cf = partCF(-10.19, -8.00, -1.07, -52.0, -96.0, -180.0, 0), id = "shell_32_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-6.49, -8.05, -8.01), rot = Vector3.new(-52.0, -141.0, 180.0), pitchFix = 0, cf = partCF(-6.49, -8.05, -8.01, -52.0, -141.0, 180.0, 0), id = "shell_33_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(2.86, -12.05, -3.94), rot = Vector3.new(-22.0, 144.0, 180.0), pitchFix = 0, cf = partCF(2.86, -12.05, -3.94, -22.0, 144.0, 180.0, 0), id = "shell_34_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(4.66, -12.13, 1.51), rot = Vector3.new(-22.0, 72.0, 180.0), pitchFix = 0, cf = partCF(4.66, -12.13, 1.51, -22.0, 72.0, 180.0, 0), id = "shell_35_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -12.05, 4.87), rot = Vector3.new(-22.0, 0.0, 180.0), pitchFix = 0, cf = partCF(0.00, -12.05, 4.87, -22.0, 0.0, 180.0, 0), id = "shell_36_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-4.66, -12.13, 1.51), rot = Vector3.new(-22.0, -72.0, 180.0), pitchFix = 0, cf = partCF(-4.66, -12.13, 1.51, -22.0, -72.0, 180.0, 0), id = "shell_37_p", bone = "shell" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-2.86, -12.05, -3.94), rot = Vector3.new(-22.0, -144.0, -180.0), pitchFix = 0, cf = partCF(-2.86, -12.05, -3.94, -22.0, -144.0, -180.0, 0), id = "shell_38_p", bone = "shell" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-42.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, -42.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "femur_FR_p", bone = "femur_pack_FR" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(58.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 58.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "mid_FR_p", bone = "mid_pack_FR" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(86.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 86.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "shin_FR_p", bone = "shin_pack_FR" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-42.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, -42.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "femur_FL_p", bone = "femur_pack_FL" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(58.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 58.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "mid_FL_p", bone = "mid_pack_FL" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(86.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 86.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "shin_FL_p", bone = "shin_pack_FL" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-42.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, -42.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "femur_BR_p", bone = "femur_pack_BR" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(58.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 58.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "mid_BR_p", bone = "mid_pack_BR" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(86.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 86.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "shin_BR_p", bone = "shin_pack_BR" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-42.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, -42.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "femur_BL_p", bone = "femur_pack_BL" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(58.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 58.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "mid_BL_p", bone = "mid_pack_BL" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(86.0, 180.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.00, 0.00, 86.0, 180.0, 0.0, LADDER_PITCH_FIX), id = "shin_BL_p", bone = "shin_pack_BL" },
+},
+BONES = {
+  { id = "root", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+  { id = "body", pos = Vector3.new(0.00, 20.91, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "root", anims = { { type = "slide", axis = Vector3.new(0.000, 1.000, 0.000), amp = 0.450, speed = 1.800, trigger = "idle" }, { type = "slide", axis = Vector3.new(0.000, 1.000, 0.000), amp = 1.000, speed = 14.000, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 2.500, speed = 7.000, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "slide", axis = Vector3.new(0.000, 1.000, 0.000), amp = 1.200, speed = 3.800, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "swing", axis = Vector3.new(0.000, 0.000, 1.000), amp = 3.500, speed = 2.400, waveform = "smoothstep", trigger = "state:wriggle_spin" } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -7.00 } } },
+  { id = "shell", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "body", anims = { { type = "spin", axis = Vector3.new(0.000, 1.000, 0.000), speed = 115.000, trigger = "state:wriggle_spin" } } },
+  { id = "hip_mount_FR", pos = Vector3.new(7.50, 1.80, -7.50), rot = Vector3.new(0.0, -45.0, 0.0), parent = "body" },
+  { id = "hip_FR", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_mount_FR", anims = { { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 14.000, speed = 7.000, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 14.000, speed = 7.000, phase = 90.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 24.000, speed = 3.400, phase = 0.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 16.000, speed = 4.200, phase = 45.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "keyframes", trigger = "state:grab_throw_FR", duration = 0.900, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(22.0, -18.0, 0.0), ease = "easeOutQuad" }, { t = 0.480, rot = Vector3.new(42.0, -12.0, 0.0), ease = "easeInOutQuad" }, { t = 0.680, rot = Vector3.new(56.0, 28.0, 0.0), ease = "easeInExpo" }, { t = 0.900, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 14.00, out1 = 22.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -24.00 } } },
+  { id = "femur_pack_FR", pos = Vector3.new(0.00, 5.15, -5.72), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_FR" },
+  { id = "knee_FR", pos = Vector3.new(0.00, 10.04, -11.15), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_FR", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -16.000, speed = 7.000, phase = 90.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 24.000, speed = 4.200, phase = 110.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "keyframes", trigger = "state:grab_throw_FR", duration = 0.900, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(48.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.480, rot = Vector3.new(62.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 0.680, rot = Vector3.new(76.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.900, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 26.00 } } },
+  { id = "mid_pack_FR", pos = Vector3.new(0.72, -6.53, -4.08), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_FR" },
+  { id = "elbow_FR", pos = Vector3.new(0.72, -13.40, -8.37), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_FR", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -12.000, speed = 7.000, phase = 110.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 20.000, speed = 4.200, phase = 180.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "keyframes", trigger = "state:grab_throw_FR", duration = 0.900, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(36.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.480, rot = Vector3.new(44.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 0.680, rot = Vector3.new(52.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.900, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } } },
+  { id = "shin_pack_FR", pos = Vector3.new(-0.72, -8.88, -0.62), rot = Vector3.new(0.0, 0.0, 0.0), parent = "elbow_FR" },
+  { id = "hip_mount_FL", pos = Vector3.new(-7.50, 1.80, -7.50), rot = Vector3.new(0.0, 45.0, 0.0), parent = "body" },
+  { id = "hip_FL", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_mount_FL", anims = { { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 14.000, speed = 7.000, phase = 180.00, waveform = "smoothstep", trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 14.000, speed = 7.000, phase = 270.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 24.000, speed = 3.400, phase = 90.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 16.000, speed = 4.200, phase = 135.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "keyframes", trigger = "state:grab_throw_FL", duration = 0.900, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(22.0, 18.0, 0.0), ease = "easeOutQuad" }, { t = 0.480, rot = Vector3.new(42.0, 12.0, 0.0), ease = "easeInOutQuad" }, { t = 0.680, rot = Vector3.new(56.0, -28.0, 0.0), ease = "easeInExpo" }, { t = 0.900, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 14.00, out1 = 22.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -24.00 } } },
+  { id = "femur_pack_FL", pos = Vector3.new(0.00, 5.15, -5.72), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_FL" },
+  { id = "knee_FL", pos = Vector3.new(0.00, 10.04, -11.15), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_FL", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -16.000, speed = 7.000, phase = 270.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 24.000, speed = 4.200, phase = 200.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "keyframes", trigger = "state:grab_throw_FL", duration = 0.900, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(48.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.480, rot = Vector3.new(62.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 0.680, rot = Vector3.new(76.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.900, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 26.00 } } },
+  { id = "mid_pack_FL", pos = Vector3.new(-0.72, -6.53, -4.08), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_FL" },
+  { id = "elbow_FL", pos = Vector3.new(-0.72, -13.40, -8.37), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_FL", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -12.000, speed = 7.000, phase = 290.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 20.000, speed = 4.200, phase = 270.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "keyframes", trigger = "state:grab_throw_FL", duration = 0.900, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(36.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.480, rot = Vector3.new(44.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 0.680, rot = Vector3.new(52.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.900, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } } },
+  { id = "shin_pack_FL", pos = Vector3.new(0.72, -8.88, -0.62), rot = Vector3.new(0.0, 0.0, 0.0), parent = "elbow_FL" },
+  { id = "hip_mount_BR", pos = Vector3.new(7.50, 1.80, 7.50), rot = Vector3.new(0.0, -135.0, 0.0), parent = "body" },
+  { id = "hip_BR", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_mount_BR", anims = { { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 14.000, speed = 7.000, phase = 180.00, waveform = "smoothstep", trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 14.000, speed = 7.000, phase = 270.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 24.000, speed = 3.400, phase = 180.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 16.000, speed = 4.200, phase = 225.00, waveform = "smoothstep", trigger = "state:wriggle_spin" } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 14.00, out1 = 22.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -24.00 } } },
+  { id = "femur_pack_BR", pos = Vector3.new(0.00, 5.15, -5.72), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_BR" },
+  { id = "knee_BR", pos = Vector3.new(0.00, 10.04, -11.15), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_BR", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -16.000, speed = 7.000, phase = 270.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 24.000, speed = 4.200, phase = 290.00, waveform = "smoothstep", trigger = "state:wriggle_spin" } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 26.00 } } },
+  { id = "mid_pack_BR", pos = Vector3.new(0.72, -6.53, -4.08), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_BR" },
+  { id = "elbow_BR", pos = Vector3.new(0.72, -13.40, -8.37), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_BR", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -12.000, speed = 7.000, phase = 290.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 20.000, speed = 4.200, phase = 360.00, waveform = "smoothstep", trigger = "state:wriggle_spin" } } },
+  { id = "shin_pack_BR", pos = Vector3.new(-0.72, -8.88, -0.62), rot = Vector3.new(0.0, 0.0, 0.0), parent = "elbow_BR" },
+  { id = "hip_mount_BL", pos = Vector3.new(-7.50, 1.80, 7.50), rot = Vector3.new(0.0, 135.0, 0.0), parent = "body" },
+  { id = "hip_BL", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_mount_BL", anims = { { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 14.000, speed = 7.000, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 14.000, speed = 7.000, phase = 90.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 24.000, speed = 3.400, phase = 270.00, waveform = "smoothstep", trigger = "state:wriggle_spin" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 16.000, speed = 4.200, phase = 315.00, waveform = "smoothstep", trigger = "state:wriggle_spin" } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 14.00, out1 = 22.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -24.00 } } },
+  { id = "femur_pack_BL", pos = Vector3.new(0.00, 5.15, -5.72), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_BL" },
+  { id = "knee_BL", pos = Vector3.new(0.00, 10.04, -11.15), rot = Vector3.new(0.0, 0.0, 0.0), parent = "hip_BL", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -16.000, speed = 7.000, phase = 90.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 24.000, speed = 4.200, phase = 380.00, waveform = "smoothstep", trigger = "state:wriggle_spin" } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 26.00 } } },
+  { id = "mid_pack_BL", pos = Vector3.new(-0.72, -6.53, -4.08), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_BL" },
+  { id = "elbow_BL", pos = Vector3.new(-0.72, -13.40, -8.37), rot = Vector3.new(0.0, 0.0, 0.0), parent = "knee_BL", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -12.000, speed = 7.000, phase = 110.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 20.000, speed = 4.200, phase = 450.00, waveform = "smoothstep", trigger = "state:wriggle_spin" } } },
+  { id = "shin_pack_BL", pos = Vector3.new(0.72, -8.88, -0.62), rot = Vector3.new(0.0, 0.0, 0.0), parent = "elbow_BL" },
+},
+Data = {
+  IK_LIST = {},
+  STATES_LIST = {
+  { id = "ball_mode", label = "Biến hình cầu [Z]", mode = "toggle", blendTime = 0.45, duration = 0.60, overrides = { ["body"] = { pos = Vector3.new(0.00, 14.15, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hip_mount_FR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hip_FR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["femur_pack_FR"] = { pos = Vector3.new(3.10, 0.00, -3.10), rot = Vector3.new(48.0, 90.0, 0.0) }, ["knee_FR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["mid_pack_FR"] = { pos = Vector3.new(0.00, 3.10, -3.10), rot = Vector3.new(58.0, -90.0, 0.0) }, ["elbow_FR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["shin_pack_FR"] = { pos = Vector3.new(3.10, 3.10, 0.00), rot = Vector3.new(86.0, -180.0, 0.0) }, ["hip_mount_FL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hip_FL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["femur_pack_FL"] = { pos = Vector3.new(-3.10, 0.00, -3.10), rot = Vector3.new(48.0, 90.0, 0.0) }, ["knee_FL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["mid_pack_FL"] = { pos = Vector3.new(0.00, -3.10, -3.10), rot = Vector3.new(58.0, -90.0, 0.0) }, ["elbow_FL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["shin_pack_FL"] = { pos = Vector3.new(-3.10, 3.10, 0.00), rot = Vector3.new(86.0, -180.0, 0.0) }, ["hip_mount_BR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hip_BR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["femur_pack_BR"] = { pos = Vector3.new(3.10, 0.00, 3.10), rot = Vector3.new(48.0, 90.0, 0.0) }, ["knee_BR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["mid_pack_BR"] = { pos = Vector3.new(0.00, 3.10, 3.10), rot = Vector3.new(58.0, -90.0, 0.0) }, ["elbow_BR"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["shin_pack_BR"] = { pos = Vector3.new(3.10, -3.10, 0.00), rot = Vector3.new(86.0, -180.0, 0.0) }, ["hip_mount_BL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hip_BL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["femur_pack_BL"] = { pos = Vector3.new(-3.10, 0.00, 3.10), rot = Vector3.new(48.0, 90.0, 0.0) }, ["knee_BL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["mid_pack_BL"] = { pos = Vector3.new(0.00, -3.10, 3.10), rot = Vector3.new(58.0, -90.0, 0.0) }, ["elbow_BL"] = { pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["shin_pack_BL"] = { pos = Vector3.new(-3.10, -3.10, 0.00), rot = Vector3.new(86.0, -180.0, 0.0) } }, key = "Z", isTransform = true, fly = false, speedMult = 1.95, heightOffset = 0.00, ease = "easeInOutCubic" },
+  { id = "wriggle_spin", label = "Uốn lượn [C]", mode = "toggle", blendTime = 0.30, duration = 0.60, overrides = { ["body"] = { addPos = Vector3.new(0.00, 3.20, 0.00) } }, key = "C", isTransform = true, fly = false, speedMult = 0.95, heightOffset = 0.00, ease = "easeInOutCubic" },
+  { id = "grab_throw", label = "Tóm & Ném [X]", mode = "oneshot", blendTime = 0.06, duration = 0.90, overrides = { }, key = "X", mouseClick = true, combo = { "grab_throw_FL", "grab_throw_FR" }, comboWindow = 2.00 },
+  { id = "grab_throw_FL", label = "Tóm ném trái", mode = "oneshot", blendTime = 0.05, duration = 2.40, overrides = { }, hidden = true, ease = "linear" },
+  { id = "grab_throw_FR", label = "Tóm ném phải", mode = "oneshot", blendTime = 0.05, duration = 2.40, overrides = { }, hidden = true, ease = "linear" },
+},
+  ACTIONS_LIST = {
+  { id = "leg_shot", label = "Bắn chân boomerang [B]", mode = "oneshot", behavior = "boomerang", targetBone = "hip_mount_FR", key = "B", speed = 180, range = 125, returnTime = 1.05, homing = true, homingRate = 12, duration = 0.75, spreadDeg = 0, spinSpeed = 260 },
+  },
+  boneMap = {},
+  statesById = {},
+  actionsById = {},
+  boneTiltSigns = {},
+  snakeMinZ = 0,
+},
+    },
+    ["Robot Pallet"] = {
+Cfg = {
+  MODEL_TITLE = "Robot Pallet",
+  MODE = "vehicle",
+  MOTION = "json",
+  USE_TRAIL = false,
+  lockHeading = false,
+  autoTurnToMove = true,
+  IS_TOUCH_DEVICE = Svc.UserInputService.TouchEnabled,
+  mobilePadEnabled = Svc.UserInputService.TouchEnabled and (not Svc.UserInputService.MouseEnabled),
+  CAM_TOUCH_SENSITIVITY = 0.42,
+  BODY_BOB_AMP = 0,
+  BODY_BOB_SPEED = 6,
+  REQ_PALLET = 74,
+  REQ_LADDER = 10,
+  REQUIRED_TOYS = { ["LadderLightBrown"] = 10, ["GlassBoxGray"] = 1, ["PalletLightBrown"] = 74 },
+  TOTAL = 85,
+  MODEL_CENTER_OFFSET = Vector3.new(0.00, 41.00, -1.80),
+  MODEL_HALF_WIDTH = 21.6,
+  heightOffset = 0,
+  moveSpeed = 48,
+  sprintMultiplier = 1.65,
+  turnResponsiveness = 12,
+  turnRateDeg = 180,
+  turretRateDeg = 260,
+  groundFollow = true,
+  BARREL_PIVOT_Y = 8,
+  BARREL_PIVOT_Z = 0,
+  BARREL_MIN = math.rad(-35),
+  BARREL_MAX = math.rad(55),
+  BARREL_RATE = math.rad(180),
+  JUMP_IMPULSE = 52,
+  GRAVITY_ACCEL = 100,
+  FLIGHT_VERT_SPEED = 60,
+  camDist = 85,
+  CAM_SENSITIVITY = 0.30,
+  CAM_KEY_TURN_DEG = 110,
+  CAM_PITCH_MIN = -80,
+  CAM_PITCH_MAX = 80,
+  DEFAULT_FOV = 70,
+  MAX_ACTION_DIST = 88,
+  RENDER_BIND_NAME = "__PalletMech_FreeCam",
+  OWNER_STEP_KEY = "__PalletMech_TBClient",
+  SPAWN_RENDER_NAME = "__PalletMech_STClient",
+  ACTION_NAME = "__PalletMech_Keys",
+  FORMATION_SLOT = 0,
+  FORMATION_COUNT = 1,
+  FORMATION_KEY = "",
+},
+layout = {
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(3.80, 3.10, 0.00), rot = Vector3.new(-39.5, 90.0, -14.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(3.80, 3.10, 0.00, -39.5, 90.0, -14.0, LADDER_PITCH_FIX), id = "vfin_R_blade", bone = "vfin_R" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(-3.80, 3.10, 0.00), rot = Vector3.new(-39.5, -90.0, 14.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(-3.80, 3.10, 0.00, -39.5, -90.0, 14.0, LADDER_PITCH_FIX), id = "vfin_L_blade", bone = "vfin_L" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.10, -5.00, -3.70), rot = Vector3.new(-80.4, -32.7, 33.1), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.10, -5.00, -3.70, -80.4, -32.7, 33.1, LADDER_PITCH_FIX), id = "arm_R_beam", bone = "forearm_R" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(-0.10, -5.00, -3.70), rot = Vector3.new(-80.4, 32.7, -33.1), pitchFix = LADDER_PITCH_FIX, cf = partCF(-0.10, -5.00, -3.70, -80.4, 32.7, -33.1, LADDER_PITCH_FIX), id = "arm_L_beam", bone = "forearm_L" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(2.10, 0.00, -2.00), rot = Vector3.new(-71.5, -90.0, 70.6), pitchFix = LADDER_PITCH_FIX, cf = partCF(2.10, 0.00, -2.00, -71.5, -90.0, 70.6, LADDER_PITCH_FIX), id = "leg_hip_ladder_R", bone = "leg_R" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(-2.10, 0.00, -2.00), rot = Vector3.new(-71.5, 90.0, -70.6), pitchFix = LADDER_PITCH_FIX, cf = partCF(-2.10, 0.00, -2.00, -71.5, 90.0, -70.6, LADDER_PITCH_FIX), id = "leg_hip_ladder_L", bone = "leg_L" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.75, 3.10), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.75, 3.10, -90.0, 0.0, 0.0, LADDER_PITCH_FIX), id = "leg_back_ladder_R", bone = "shin_R" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(0.00, 0.75, 3.10), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(0.00, 0.75, 3.10, -90.0, 0.0, 0.0, LADDER_PITCH_FIX), id = "leg_back_ladder_L", bone = "shin_L" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(6.10, -8.50, 3.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(6.10, -8.50, 3.00, -90.0, 0.0, 0.0, LADDER_PITCH_FIX), id = "collar_rail_R", bone = "head" },
+  { toy = LADDER_NAME, kind = "hull", pos = Vector3.new(-6.10, -8.50, 3.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = LADDER_PITCH_FIX, cf = partCF(-6.10, -8.50, 3.00, -90.0, 0.0, 0.0, LADDER_PITCH_FIX), id = "collar_rail_L", bone = "head" },
+  { toy = "GlassBoxGray", kind = "hull", pos = Vector3.new(0.00, -1.60, -2.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -1.60, -2.20, 0.0, 0.0, 0.0, 0), id = "cockpit_glass", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.85, -3.60), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.85, -3.60, -90.0, 0.0, 0.0, 0), id = "waist_front_hi", bone = "pelvis" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.85, 4.40), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.85, 4.40, 90.0, 0.0, 0.0, 0), id = "waist_back_hi", bone = "pelvis" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.00, 3.80), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.00, 3.80, 90.0, 0.0, 0.0, 0), id = "waist_back_lo", bone = "pelvis" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-4.95, 0.85, 0.60), rot = Vector3.new(90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(-4.95, 0.85, 0.60, 90.0, -90.0, 0.0, 0), id = "waist_wall_L", bone = "pelvis" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(4.95, 0.85, 0.60), rot = Vector3.new(-90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(4.95, 0.85, 0.60, -90.0, -90.0, 0.0, 0), id = "waist_wall_R", bone = "pelvis" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.10, 1.40), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.10, 1.40, 0.0, 0.0, 0.0, 0), id = "pelvis_hip_bridge", bone = "pelvis" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -90.0, 0.0, 0.0, 0), id = "waist_front_lo", bone = "waist_drop" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-83.0, 180.0, 180.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -83.0, 180.0, 180.0, 0), id = "leg_knee_f_R", bone = "thigh_plate_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.00, -1.60), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.00, -1.60, -90.0, 0.0, 0.0, 0), id = "leg_shin_f_R", bone = "shin_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -10.25, -0.80), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -10.25, -0.80, 0.0, 0.0, 0.0, 0), id = "leg_foot_R", bone = "shin_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-1.00, -2.60, 1.40), rot = Vector3.new(-90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(-1.00, -2.60, 1.40, -90.0, -90.0, 0.0, 0), id = "leg_thigh_core_R", bone = "leg_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(4.70, -4.10, 0.40), rot = Vector3.new(-90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(4.70, -4.10, 0.40, -90.0, -90.0, 0.0, 0), id = "leg_thigh_outer_R", bone = "leg_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.00, 1.90), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.00, 1.90, 90.0, 0.0, 0.0, 0), id = "leg_shin_b_R", bone = "shin_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-83.0, 180.0, 180.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -83.0, 180.0, 180.0, 0), id = "leg_knee_f_L", bone = "thigh_plate_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.00, -1.60), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.00, -1.60, -90.0, 0.0, 0.0, 0), id = "leg_shin_f_L", bone = "shin_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -10.25, -0.80), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -10.25, -0.80, 0.0, 0.0, 0.0, 0), id = "leg_foot_L", bone = "shin_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(1.00, -2.60, 1.40), rot = Vector3.new(90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(1.00, -2.60, 1.40, 90.0, -90.0, 0.0, 0), id = "leg_thigh_core_L", bone = "leg_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-4.70, -4.10, 0.40), rot = Vector3.new(90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(-4.70, -4.10, 0.40, 90.0, -90.0, 0.0, 0), id = "leg_thigh_outer_L", bone = "leg_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.00, 1.90), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.00, 1.90, 90.0, 0.0, 0.0, 0), id = "leg_shin_b_L", bone = "shin_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -4.85, 1.80), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -4.85, 1.80, 0.0, 0.0, 0.0, 0), id = "cab_floor", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 4.85, 2.40), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 4.85, 2.40, 0.0, 0.0, 0.0, 0), id = "cab_ceil", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 5.80), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 5.80, 90.0, 0.0, 0.0, 0), id = "cab_back", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-5.35, 0.00, 1.40), rot = Vector3.new(90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(-5.35, 0.00, 1.40, 90.0, -90.0, 0.0, 0), id = "cab_wall_L", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(5.35, 0.00, 1.40), rot = Vector3.new(-90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(5.35, 0.00, 1.40, -90.0, -90.0, 0.0, 0), id = "cab_wall_R", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -10.00, -3.10), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -10.00, -3.10, -90.0, 0.0, 0.0, 0), id = "chest_lower_front", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -90.0, 0.0, 0.0, 0), id = "chest_R_plate", bone = "chest_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(8.60, 3.80, 0.60), rot = Vector3.new(0.0, 0.0, -14.0), pitchFix = 0, cf = partCF(8.60, 3.80, 0.60, 0.0, 0.0, -14.0, 0), id = "shoulder_bridge_R", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -90.0, 0.0, 0.0, 0), id = "chest_L_plate", bone = "chest_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-8.60, 3.80, 0.60), rot = Vector3.new(0.0, 0.0, 14.0), pitchFix = 0, cf = partCF(-8.60, 3.80, 0.60, 0.0, 0.0, 14.0, 0), id = "shoulder_bridge_L", bone = "torso" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -0.40, -3.60), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -0.40, -3.60, -90.0, 0.0, 0.0, 0), id = "head_front", bone = "head" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 4.60, 1.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 4.60, 1.50, 0.0, 0.0, 0.0, 0), id = "head_top", bone = "head" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, -0.40, 6.40), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, -0.40, 6.40, 90.0, 0.0, 0.0, 0), id = "head_back", bone = "head" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-5.00, -0.40, 1.50), rot = Vector3.new(90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(-5.00, -0.40, 1.50, 90.0, -90.0, 0.0, 0), id = "head_cheek_L", bone = "head" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(5.00, -0.40, 1.50), rot = Vector3.new(-90.0, -90.0, 0.0), pitchFix = 0, cf = partCF(5.00, -0.40, 1.50, -90.0, -90.0, 0.0, 0), id = "head_cheek_R", bone = "head" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.40, -0.60, 0.60), rot = Vector3.new(-24.0, -90.0, 0.0), pitchFix = 0, cf = partCF(0.40, -0.60, 0.60, -24.0, -90.0, 0.0, 0), id = "arm_R_shoulder_cap", bone = "arm_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(1.60, -6.60, 0.60), rot = Vector3.new(0.0, 180.0, 76.0), pitchFix = 0, cf = partCF(1.60, -6.60, 0.60, 0.0, 180.0, 76.0, 0), id = "arm_R_upper_guard", bone = "arm_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.70, -4.00, -1.90), rot = Vector3.new(0.0, 180.0, 90.0), pitchFix = 0, cf = partCF(0.70, -4.00, -1.90, 0.0, 180.0, 90.0, 0), id = "arm_R_forearm_fin", bone = "forearm_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(2.50, -4.40, 1.80), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(2.50, -4.40, 1.80, 90.0, 0.0, 0.0, 0), id = "arm_R_outer_wing", bone = "forearm_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -90.0, 0.0, 0.0, 0), id = "arm_R_gauntlet_palm", bone = "hand_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-0.40, -0.60, 0.60), rot = Vector3.new(24.0, -90.0, 0.0), pitchFix = 0, cf = partCF(-0.40, -0.60, 0.60, 24.0, -90.0, 0.0, 0), id = "arm_L_shoulder_cap", bone = "arm_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-1.60, -6.60, 0.60), rot = Vector3.new(0.0, 0.0, 76.0), pitchFix = 0, cf = partCF(-1.60, -6.60, 0.60, 0.0, 0.0, 76.0, 0), id = "arm_L_upper_guard", bone = "arm_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-0.70, -4.00, -1.90), rot = Vector3.new(0.0, 0.0, 90.0), pitchFix = 0, cf = partCF(-0.70, -4.00, -1.90, 0.0, 0.0, 90.0, 0), id = "arm_L_forearm_fin", bone = "forearm_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-2.50, -4.40, 1.80), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-2.50, -4.40, 1.80, 90.0, 0.0, 0.0, 0), id = "arm_L_outer_wing", bone = "forearm_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, -90.0, 0.0, 0.0, 0), id = "arm_L_gauntlet_palm", bone = "hand_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_R1_p", bone = "wf_R1" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_R2_p", bone = "wf_R2" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_R3_p", bone = "wf_R3" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_R4_p", bone = "wf_R4" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_R1_p", bone = "wr_R1" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_R2_p", bone = "wr_R2" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_R3_p", bone = "wr_R3" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_L1_p", bone = "wf_L1" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_L2_p", bone = "wf_L2" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_L3_p", bone = "wf_L3" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wf_L4_p", bone = "wf_L4" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_L1_p", bone = "wr_L1" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_L2_p", bone = "wr_L2" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_L3_p", bone = "wr_L3" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_top_p", bone = "wr_top" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wr_center_p", bone = "wr_center" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_R1_p", bone = "wm_R1" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_R2_p", bone = "wm_R2" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_R3_p", bone = "wm_R3" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_R4_p", bone = "wm_R4" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_L1_p", bone = "wm_L1" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_L2_p", bone = "wm_L2" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_L3_p", bone = "wm_L3" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 0.00, 0.00, 90.0, 0.0, 0.0, 0), id = "wm_L4_p", bone = "wm_L4" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.40, -0.30, 1.80), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.40, -0.30, 1.80, -90.0, 0.0, 0.0, 0), id = "chest_R_backing", bone = "chest_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.80, -6.20, 3.20), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.80, -6.20, 3.20, 90.0, 0.0, 0.0, 0), id = "arm_R_upper_back", bone = "arm_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(0.80, -5.20, 3.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.80, -5.20, 3.00, 90.0, 0.0, 0.0, 0), id = "arm_R_forearm_back", bone = "forearm_R" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-0.40, -0.30, 1.80), rot = Vector3.new(-90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-0.40, -0.30, 1.80, -90.0, 0.0, 0.0, 0), id = "chest_L_backing", bone = "chest_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-0.80, -6.20, 3.20), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-0.80, -6.20, 3.20, 90.0, 0.0, 0.0, 0), id = "arm_L_upper_back", bone = "arm_L" },
+  { toy = PALLET_NAME, kind = "hull", pos = Vector3.new(-0.80, -5.20, 3.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-0.80, -5.20, 3.00, 90.0, 0.0, 0.0, 0), id = "arm_L_forearm_back", bone = "forearm_L" },
+},
+BONES = {
+  { id = "root", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+  { id = "pelvis", pos = Vector3.new(0.00, 25.40, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "root", anims = { { type = "slide", axis = Vector3.new(0.000, 1.000, 0.000), amp = 0.350, speed = 1.900, trigger = "idle" }, { type = "slide", axis = Vector3.new(0.000, 1.000, 0.000), amp = 0.850, speed = 13.600, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "swing", axis = Vector3.new(0.000, 0.000, 1.000), amp = 3.400, speed = 6.800, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "linear" }, { t = 0.240, pos = Vector3.new(0.00, 6.20, 1.50), rot = Vector3.new(12.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.380, pos = Vector3.new(0.00, 0.80, -3.50), rot = Vector3.new(-24.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.640, pos = Vector3.new(0.00, 0.80, -3.50), rot = Vector3.new(-24.0, 0.0, 0.0), ease = "linear" }, { t = 0.860, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_R", duration = 0.660, loop = false, frames = { { t = 0.000, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, pos = Vector3.new(0.00, 2.00, 1.00), rot = Vector3.new(8.0, 22.0, -6.0), ease = "easeOutQuad" }, { t = 0.300, pos = Vector3.new(0.00, 3.00, -2.80), rot = Vector3.new(-20.0, -26.0, 8.0), ease = "easeInExpo" }, { t = 0.480, pos = Vector3.new(0.00, 3.00, -2.80), rot = Vector3.new(-20.0, -26.0, 8.0), ease = "linear" }, { t = 0.660, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_L", duration = 0.660, loop = false, frames = { { t = 0.000, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, pos = Vector3.new(0.00, 2.00, 1.00), rot = Vector3.new(8.0, -22.0, 6.0), ease = "easeOutQuad" }, { t = 0.300, pos = Vector3.new(0.00, 3.00, -2.80), rot = Vector3.new(-20.0, 26.0, -8.0), ease = "easeInExpo" }, { t = 0.480, pos = Vector3.new(0.00, 3.00, -2.80), rot = Vector3.new(-20.0, 26.0, -8.0), ease = "linear" }, { t = 0.660, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:spin_cyclone", duration = 0.780, loop = false, frames = { { t = 0.000, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "linear" }, { t = 0.120, pos = Vector3.new(0.00, 2.50, 0.00), rot = Vector3.new(-8.0, -35.0, 0.0), ease = "easeOutQuad" }, { t = 0.620, pos = Vector3.new(0.00, 3.50, 0.00), rot = Vector3.new(-10.0, 360.0, 0.0), ease = "easeInOutCubic" }, { t = 0.779, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 360.0, 0.0), ease = "easeOutQuad" }, { t = 0.780, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "linear" } } }, { type = "keyframes", trigger = "state:heavy_stomp", duration = 0.680, loop = false, frames = { { t = 0.000, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, pos = Vector3.new(0.00, 4.40, 0.00), rot = Vector3.new(8.0, 0.0, 12.0), ease = "easeOutQuad" }, { t = 0.360, pos = Vector3.new(0.00, 0.60, -2.00), rot = Vector3.new(-10.0, 0.0, -4.0), ease = "easeInExpo" }, { t = 0.500, pos = Vector3.new(0.00, 0.60, -2.00), rot = Vector3.new(-10.0, 0.0, -4.0), ease = "linear" }, { t = 0.680, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -6.00 } } },
+  { id = "waist_drop", pos = Vector3.new(0.00, 0.85, -2.80), rot = Vector3.new(0.0, 0.0, 0.0), parent = "pelvis" },
+  { id = "leg_R", pos = Vector3.new(6.50, -3.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "pelvis", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 22.000, speed = 6.800, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(22.0, 0.0, 16.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(20.0, 0.0, 14.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(20.0, 0.0, 14.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(12.0, 0.0, 1.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(18.0, 0.0, 2.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(18.0, 0.0, 2.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } }, { type = "keyframes", trigger = "state:heavy_stomp", duration = 0.680, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(68.0, 0.0, 14.0), ease = "easeOutQuad" }, { t = 0.360, rot = Vector3.new(12.0, 0.0, 4.0), ease = "easeInExpo" }, { t = 0.500, rot = Vector3.new(12.0, 0.0, 4.0), ease = "linear" }, { t = 0.680, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "state:sunburst_mode", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 22.00, out1 = 38.00 }, { source = "state:sunburst_mode", in0 = 0.00, in1 = 1.00, target = "anim.speed", out0 = 6.80, out1 = 8.40 }, { source = "sprint", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 22.00, out1 = 34.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 24.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = 18.00 } } },
+  { id = "thigh_plate_R", pos = Vector3.new(0.00, -9.40, -3.45), rot = Vector3.new(0.0, 0.0, 0.0), parent = "leg_R" },
+  { id = "shin_R", pos = Vector3.new(0.00, -10.50, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "leg_R", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -30.000, speed = 6.800, phase = 28.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(-34.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(-26.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(-26.0, 0.0, 0.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(-8.0, 0.0, -1.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(-12.0, 0.0, -2.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(-12.0, 0.0, -2.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } }, { type = "keyframes", trigger = "state:heavy_stomp", duration = 0.680, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.220, rot = Vector3.new(-54.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.360, rot = Vector3.new(-8.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.500, rot = Vector3.new(-8.0, 0.0, 0.0), ease = "linear" }, { t = 0.680, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -34.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = -14.00 } } },
+  { id = "leg_L", pos = Vector3.new(-6.50, -3.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "pelvis", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 22.000, speed = 6.800, phase = 180.00, waveform = "smoothstep", trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(22.0, 0.0, -16.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(20.0, 0.0, -14.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(20.0, 0.0, -14.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(12.0, 0.0, -1.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(18.0, 0.0, -2.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(18.0, 0.0, -2.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } }, drivers = { { source = "state:sunburst_mode", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 22.00, out1 = 38.00 }, { source = "state:sunburst_mode", in0 = 0.00, in1 = 1.00, target = "anim.speed", out0 = 6.80, out1 = 8.40 }, { source = "sprint", in0 = 0.00, in1 = 1.00, target = "anim.amp", out0 = 22.00, out1 = 34.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 24.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = -18.00 } } },
+  { id = "thigh_plate_L", pos = Vector3.new(0.00, -9.40, -3.45), rot = Vector3.new(0.0, 0.0, 0.0), parent = "leg_L" },
+  { id = "shin_L", pos = Vector3.new(0.00, -10.50, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "leg_L", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = -30.000, speed = 6.800, phase = 208.00, waveform = "smoothstep", clampPos = true, trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(-34.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(-26.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(-26.0, 0.0, 0.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(-8.0, 0.0, 1.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(-12.0, 0.0, 2.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(-12.0, 0.0, 2.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -34.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = 14.00 } } },
+  { id = "torso", pos = Vector3.new(0.00, 15.90, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "pelvis", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 1.600, speed = 1.900, phase = 40.00, trigger = "idle" }, { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 7.000, speed = 6.800, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(14.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(-20.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(-20.0, 0.0, 0.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_R", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(10.0, 20.0, 0.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(-18.0, -28.0, 0.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(-18.0, -28.0, 0.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_L", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(10.0, -20.0, 0.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(-18.0, 28.0, 0.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(-18.0, 28.0, 0.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(-3.0, 4.0, 0.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(-6.0, 4.0, 0.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(-6.0, 4.0, 0.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -5.00 }, { source = "turn", in0 = -1.00, in1 = 1.00, target = "rot.y", out0 = 10.00, out1 = -10.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -7.00 } } },
+  { id = "chest_R", pos = Vector3.new(6.90, -2.40, -5.30), rot = Vector3.new(-22.0, 0.0, -27.0), parent = "torso" },
+  { id = "chest_L", pos = Vector3.new(-6.90, -2.40, -5.30), rot = Vector3.new(-22.0, 0.0, 27.0), parent = "torso" },
+  { id = "head", pos = Vector3.new(0.00, 8.80, 0.20), rot = Vector3.new(0.0, 0.0, 0.0), parent = "torso", anims = { { type = "swing", axis = Vector3.new(0.000, 1.000, 0.000), amp = 5.500, speed = 0.650, trigger = "idle" } }, drivers = { { source = "turn", in0 = -1.00, in1 = 1.00, target = "rot.y", out0 = 12.00, out1 = -12.00 } } },
+  { id = "vfin_R", pos = Vector3.new(5.60, 4.40, -1.40), rot = Vector3.new(0.0, 0.0, 0.0), parent = "head" },
+  { id = "vfin_L", pos = Vector3.new(-5.60, 4.40, -0.40), rot = Vector3.new(0.0, 0.0, 0.0), parent = "head" },
+  { id = "arm_R", pos = Vector3.new(12.60, 3.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "torso", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 3.200, speed = 1.900, phase = 15.00, trigger = "idle" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 22.000, speed = 6.800, phase = 180.00, waveform = "smoothstep", trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(148.0, 0.0, 22.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(34.0, 0.0, -8.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(34.0, 0.0, -8.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_R", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(138.0, 0.0, 32.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(28.0, 0.0, -12.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(28.0, 0.0, -12.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_L", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(24.0, 0.0, 16.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(-42.0, 0.0, 28.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(-42.0, 0.0, 28.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:spin_cyclone", duration = 0.780, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.140, rot = Vector3.new(16.0, 0.0, 86.0), ease = "easeOutQuad" }, { t = 0.620, rot = Vector3.new(20.0, 0.0, 86.0), ease = "linear" }, { t = 0.780, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(52.0, 22.0, -4.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(22.0, 6.0, 2.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(22.0, 6.0, 2.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -14.00 }, { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = 10.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 18.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = 28.00 } } },
+  { id = "forearm_R", pos = Vector3.new(1.40, -10.80, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "arm_R", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 2.500, speed = 1.900, phase = 60.00, trigger = "idle" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 16.000, speed = 6.800, phase = 180.00, clampPos = true, trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(24.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(16.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(16.0, 0.0, 0.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_R", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(28.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(12.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(12.0, 0.0, 0.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(36.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(10.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(10.0, 0.0, 0.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } } },
+  { id = "hand_R", pos = Vector3.new(1.00, -9.50, -2.20), rot = Vector3.new(0.0, 0.0, 0.0), parent = "forearm_R", anims = { { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(45.0, 0.0, 0.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(45.0, 0.0, 0.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } } },
+  { id = "arm_L", pos = Vector3.new(-12.60, 3.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "torso", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 3.200, speed = 1.900, phase = 195.00, trigger = "idle" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 22.000, speed = 6.800, phase = 0.00, waveform = "smoothstep", trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(148.0, 0.0, -22.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(34.0, 0.0, 8.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(34.0, 0.0, 8.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_L", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(138.0, 0.0, -32.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(28.0, 0.0, 12.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(28.0, 0.0, 12.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_R", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(24.0, 0.0, -16.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(-42.0, 0.0, -28.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(-42.0, 0.0, -28.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:spin_cyclone", duration = 0.780, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.140, rot = Vector3.new(16.0, 0.0, -86.0), ease = "easeOutQuad" }, { t = 0.620, rot = Vector3.new(20.0, 0.0, -86.0), ease = "linear" }, { t = 0.780, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:dismount_hand", duration = 1.400, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.360, rot = Vector3.new(-4.0, 0.0, -4.0), ease = "easeInOutQuad" }, { t = 0.920, rot = Vector3.new(-6.0, 0.0, -6.0), ease = "easeInOutQuad" }, { t = 1.080, rot = Vector3.new(-6.0, 0.0, -6.0), ease = "linear" }, { t = 1.400, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutQuad" } } } }, drivers = { { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -14.00 }, { source = "sprint", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = -10.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = 18.00 }, { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.z", out0 = 0.00, out1 = -28.00 } } },
+  { id = "forearm_L", pos = Vector3.new(-1.40, -10.80, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "arm_L", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 2.500, speed = 1.900, phase = 60.00, trigger = "idle" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 16.000, speed = 6.800, phase = 0.00, clampPos = true, trigger = "move" }, { type = "keyframes", trigger = "state:ground_slam", duration = 0.860, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.240, rot = Vector3.new(24.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.380, rot = Vector3.new(16.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.640, rot = Vector3.new(16.0, 0.0, 0.0), ease = "linear" }, { t = 0.860, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } }, { type = "keyframes", trigger = "state:arm_smash_L", duration = 0.660, loop = false, frames = { { t = 0.000, rot = Vector3.new(0.0, 0.0, 0.0) }, { t = 0.160, rot = Vector3.new(28.0, 0.0, 0.0), ease = "easeOutQuad" }, { t = 0.300, rot = Vector3.new(12.0, 0.0, 0.0), ease = "easeInExpo" }, { t = 0.480, rot = Vector3.new(12.0, 0.0, 0.0), ease = "linear" }, { t = 0.660, rot = Vector3.new(0.0, 0.0, 0.0), ease = "easeInOutCubic" } } } } },
+  { id = "hand_L", pos = Vector3.new(-1.00, -9.50, -2.20), rot = Vector3.new(0.0, 0.0, 0.0), parent = "forearm_L" },
+  { id = "wing_hub", pos = Vector3.new(0.00, 0.40, 8.20), rot = Vector3.new(0.0, 0.0, 0.0), parent = "torso", anims = { { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 1.800, speed = 1.900, phase = 80.00, trigger = "idle" }, { type = "swing", axis = Vector3.new(1.000, 0.000, 0.000), amp = 3.500, speed = 6.800, phase = 90.00, trigger = "move" } }, drivers = { { source = "air", in0 = 0.00, in1 = 1.00, target = "rot.x", out0 = 0.00, out1 = -10.00 } } },
+  { id = "sunburst_rotor", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), parent = "wing_hub", anims = { { type = "spin", axis = Vector3.new(0.000, 0.000, 1.000), speed = 75.000, trigger = "state:sunburst_mode" } } },
+  { id = "wf_R1", pos = Vector3.new(11.40, 5.20, 0.30), rot = Vector3.new(-9.0, 22.0, -18.0), parent = "sunburst_rotor" },
+  { id = "wf_R2", pos = Vector3.new(10.40, 2.00, -0.60), rot = Vector3.new(-10.0, 24.0, -19.0), parent = "sunburst_rotor" },
+  { id = "wf_R3", pos = Vector3.new(9.30, -1.20, -1.40), rot = Vector3.new(-10.0, 25.0, -20.0), parent = "sunburst_rotor" },
+  { id = "wf_R4", pos = Vector3.new(8.00, -3.80, -2.20), rot = Vector3.new(-10.0, 25.0, -21.0), parent = "sunburst_rotor" },
+  { id = "wf_L1", pos = Vector3.new(-11.40, 5.20, 0.30), rot = Vector3.new(-9.0, -22.0, 18.0), parent = "sunburst_rotor" },
+  { id = "wf_L2", pos = Vector3.new(-10.40, 2.00, -0.60), rot = Vector3.new(-10.0, -24.0, 19.0), parent = "sunburst_rotor" },
+  { id = "wf_L3", pos = Vector3.new(-9.30, -1.20, -1.40), rot = Vector3.new(-10.0, -25.0, 20.0), parent = "sunburst_rotor" },
+  { id = "wf_L4", pos = Vector3.new(-8.00, -3.80, -2.20), rot = Vector3.new(-10.0, -25.0, 21.0), parent = "sunburst_rotor" },
+  { id = "wm_R1", pos = Vector3.new(9.80, 4.80, 1.80), rot = Vector3.new(-7.0, 16.0, -15.0), parent = "sunburst_rotor" },
+  { id = "wm_R2", pos = Vector3.new(9.00, 1.50, 1.10), rot = Vector3.new(-8.0, 17.0, -16.0), parent = "sunburst_rotor" },
+  { id = "wm_R3", pos = Vector3.new(8.10, -1.50, 0.40), rot = Vector3.new(-8.0, 18.0, -17.0), parent = "sunburst_rotor" },
+  { id = "wm_R4", pos = Vector3.new(7.00, -4.00, -0.30), rot = Vector3.new(-8.0, 18.0, -18.0), parent = "sunburst_rotor" },
+  { id = "wm_L1", pos = Vector3.new(-9.80, 4.80, 1.80), rot = Vector3.new(-7.0, -16.0, 15.0), parent = "sunburst_rotor" },
+  { id = "wm_L2", pos = Vector3.new(-9.00, 1.50, 1.10), rot = Vector3.new(-8.0, -17.0, 16.0), parent = "sunburst_rotor" },
+  { id = "wm_L3", pos = Vector3.new(-8.10, -1.50, 0.40), rot = Vector3.new(-8.0, -18.0, 17.0), parent = "sunburst_rotor" },
+  { id = "wm_L4", pos = Vector3.new(-7.00, -4.00, -0.30), rot = Vector3.new(-8.0, -18.0, 18.0), parent = "sunburst_rotor" },
+  { id = "wr_R1", pos = Vector3.new(7.40, 4.20, 3.00), rot = Vector3.new(-5.0, 11.0, -11.0), parent = "sunburst_rotor" },
+  { id = "wr_R2", pos = Vector3.new(6.90, 0.60, 3.30), rot = Vector3.new(-5.0, 11.0, -12.0), parent = "sunburst_rotor" },
+  { id = "wr_R3", pos = Vector3.new(6.20, -2.80, 3.20), rot = Vector3.new(-5.0, 11.0, -13.0), parent = "sunburst_rotor" },
+  { id = "wr_L1", pos = Vector3.new(-7.40, 4.20, 3.00), rot = Vector3.new(-5.0, -11.0, 11.0), parent = "sunburst_rotor" },
+  { id = "wr_L2", pos = Vector3.new(-6.90, 0.60, 3.30), rot = Vector3.new(-5.0, -11.0, 12.0), parent = "sunburst_rotor" },
+  { id = "wr_L3", pos = Vector3.new(-6.20, -2.80, 3.20), rot = Vector3.new(-5.0, -11.0, 13.0), parent = "sunburst_rotor" },
+  { id = "wr_top", pos = Vector3.new(0.00, 4.80, 3.00), rot = Vector3.new(-6.0, 0.0, 0.0), parent = "sunburst_rotor" },
+  { id = "wr_center", pos = Vector3.new(0.00, -1.80, 3.60), rot = Vector3.new(-4.0, 0.0, 0.0), parent = "wing_hub" },
+},
+Data = {
+  IK_LIST = {},
+  STATES_LIST = {
+  { id = "sunburst_mode", label = "Bung cánh [Z]", mode = "toggle", blendTime = 0.48, duration = 0.60, overrides = { ["pelvis"] = { pos = Vector3.new(0.00, 23.20, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["waist_drop"] = { pos = Vector3.new(0.00, -7.20, -3.60), rot = Vector3.new(0.0, 0.0, 0.0) }, ["torso"] = { pos = Vector3.new(0.00, 15.90, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["chest_R"] = { pos = Vector3.new(9.80, -5.80, -5.00), rot = Vector3.new(-14.0, 0.0, -32.0) }, ["chest_L"] = { pos = Vector3.new(-9.80, -5.80, -5.00), rot = Vector3.new(-14.0, 0.0, 32.0) }, ["vfin_R"] = { pos = Vector3.new(3.80, 4.80, -0.80), rot = Vector3.new(-45.0, 0.0, 36.0) }, ["vfin_L"] = { pos = Vector3.new(-3.80, 4.80, -0.20), rot = Vector3.new(-45.0, 0.0, -36.0) }, ["leg_R"] = { pos = Vector3.new(10.80, -3.20, 0.00), rot = Vector3.new(0.0, 0.0, 34.0) }, ["leg_L"] = { pos = Vector3.new(-10.80, -3.20, 0.00), rot = Vector3.new(0.0, 0.0, -34.0) }, ["thigh_plate_R"] = { pos = Vector3.new(0.80, -4.60, -3.60), rot = Vector3.new(8.0, 0.0, 10.0) }, ["thigh_plate_L"] = { pos = Vector3.new(-0.80, -4.60, -3.60), rot = Vector3.new(8.0, 0.0, -10.0) }, ["shin_R"] = { pos = Vector3.new(0.00, -10.20, 0.00), rot = Vector3.new(0.0, 0.0, -34.0) }, ["shin_L"] = { pos = Vector3.new(0.00, -10.20, 0.00), rot = Vector3.new(0.0, 0.0, 34.0) }, ["arm_R"] = { pos = Vector3.new(13.40, 3.00, -0.40), rot = Vector3.new(16.0, 0.0, 22.0) }, ["arm_L"] = { pos = Vector3.new(-13.40, 3.00, -0.40), rot = Vector3.new(16.0, 0.0, -22.0) }, ["forearm_R"] = { pos = Vector3.new(1.40, -10.40, -0.40), rot = Vector3.new(22.0, 0.0, -14.0) }, ["forearm_L"] = { pos = Vector3.new(-1.40, -10.40, -0.40), rot = Vector3.new(22.0, 0.0, 14.0) }, ["hand_R"] = { pos = Vector3.new(1.00, -6.50, -5.60), rot = Vector3.new(82.0, 0.0, 0.0) }, ["hand_L"] = { pos = Vector3.new(-1.00, -6.50, -5.60), rot = Vector3.new(82.0, 0.0, 0.0) }, ["wing_hub"] = { pos = Vector3.new(0.00, 1.00, 7.80), rot = Vector3.new(0.0, 0.0, 0.0) }, ["wr_center"] = { pos = Vector3.new(0.00, -13.20, 4.40), rot = Vector3.new(-32.0, 0.0, 0.0) }, ["wf_R1"] = { pos = Vector3.new(0.00, 17.80, 0.20), rot = Vector3.new(0.0, 0.0, 45.0) }, ["wf_R2"] = { pos = Vector3.new(12.59, 12.59, 0.20), rot = Vector3.new(0.0, 0.0, 0.0) }, ["wf_R3"] = { pos = Vector3.new(17.80, 0.00, 0.20), rot = Vector3.new(0.0, 0.0, -45.0) }, ["wf_R4"] = { pos = Vector3.new(12.59, -12.59, 0.20), rot = Vector3.new(0.0, 0.0, -90.0) }, ["wf_L4"] = { pos = Vector3.new(0.00, -17.80, 0.20), rot = Vector3.new(0.0, 0.0, -135.0) }, ["wf_L3"] = { pos = Vector3.new(-12.59, -12.59, 0.20), rot = Vector3.new(0.0, 0.0, -180.0) }, ["wf_L2"] = { pos = Vector3.new(-17.80, 0.00, 0.20), rot = Vector3.new(0.0, 0.0, -225.0) }, ["wf_L1"] = { pos = Vector3.new(-12.59, 12.59, 0.20), rot = Vector3.new(0.0, 0.0, -270.0) }, ["wm_R1"] = { pos = Vector3.new(5.82, 14.04, 1.80), rot = Vector3.new(0.0, 0.0, -22.5) }, ["wm_R2"] = { pos = Vector3.new(14.04, 5.82, 1.80), rot = Vector3.new(0.0, 0.0, -67.5) }, ["wm_R3"] = { pos = Vector3.new(14.04, -5.82, 1.80), rot = Vector3.new(0.0, 0.0, -112.5) }, ["wm_R4"] = { pos = Vector3.new(5.82, -14.04, 1.80), rot = Vector3.new(0.0, 0.0, -157.5) }, ["wm_L4"] = { pos = Vector3.new(-5.82, -14.04, 1.80), rot = Vector3.new(0.0, 0.0, -202.5) }, ["wm_L3"] = { pos = Vector3.new(-14.04, -5.82, 1.80), rot = Vector3.new(0.0, 0.0, -247.5) }, ["wm_L2"] = { pos = Vector3.new(-14.04, 5.82, 1.80), rot = Vector3.new(0.0, 0.0, -292.5) }, ["wm_L1"] = { pos = Vector3.new(-5.82, 14.04, 1.80), rot = Vector3.new(0.0, 0.0, -337.5) }, ["wr_top"] = { pos = Vector3.new(2.45, 11.54, 3.40), rot = Vector3.new(0.0, 0.0, -12.0) }, ["wr_R1"] = { pos = Vector3.new(10.55, 5.28, 3.40), rot = Vector3.new(0.0, 0.0, -63.4) }, ["wr_R2"] = { pos = Vector3.new(10.71, -4.96, 3.40), rot = Vector3.new(0.0, 0.0, -114.9) }, ["wr_R3"] = { pos = Vector3.new(2.80, -11.46, 3.40), rot = Vector3.new(0.0, 0.0, -166.3) }, ["wr_L3"] = { pos = Vector3.new(-7.22, -9.33, 3.40), rot = Vector3.new(0.0, 0.0, -217.7) }, ["wr_L2"] = { pos = Vector3.new(-11.80, -0.18, 3.40), rot = Vector3.new(0.0, 0.0, -269.1) }, ["wr_L1"] = { pos = Vector3.new(-7.49, 9.11, 3.40), rot = Vector3.new(0.0, 0.0, -320.6) } }, key = "Z", isTransform = true, fly = false, speedMult = 1.35, heightOffset = 0.00, ease = "easeInOutCubic" },
+  { id = "jet_flight", label = "Bay phản lực [J]", mode = "toggle", blendTime = 0.88, duration = 0.60, overrides = { ["pelvis"] = { pos = Vector3.new(0.00, 14.00, 0.00), rot = Vector3.new(-90.0, 0.0, 0.0) }, ["waist_drop"] = { pos = Vector3.new(0.00, 0.85, -2.80), rot = Vector3.new(0.0, 0.0, 0.0) }, ["torso"] = { pos = Vector3.new(0.00, 15.50, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["chest_R"] = { pos = Vector3.new(5.00, -1.60, -4.20), rot = Vector3.new(-8.0, 0.0, -10.0) }, ["chest_L"] = { pos = Vector3.new(-5.00, -1.60, -4.20), rot = Vector3.new(-8.0, 0.0, 10.0) }, ["head"] = { pos = Vector3.new(0.00, 8.20, 0.20), rot = Vector3.new(0.0, 0.0, 0.0) }, ["vfin_R"] = { pos = Vector3.new(2.60, -4.20, 4.40), rot = Vector3.new(0.0, 0.0, -129.5) }, ["vfin_L"] = { pos = Vector3.new(-2.60, -4.20, 4.40), rot = Vector3.new(0.0, 0.0, 129.5) }, ["leg_R"] = { pos = Vector3.new(5.40, -3.20, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["leg_L"] = { pos = Vector3.new(-5.40, -3.20, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["thigh_plate_R"] = { pos = Vector3.new(0.00, -9.40, -3.45), rot = Vector3.new(7.0, 0.0, 0.0) }, ["thigh_plate_L"] = { pos = Vector3.new(0.00, -9.40, -3.45), rot = Vector3.new(7.0, 0.0, 0.0) }, ["shin_R"] = { pos = Vector3.new(0.00, -10.50, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["shin_L"] = { pos = Vector3.new(0.00, -10.50, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["arm_R"] = { pos = Vector3.new(4.60, -1.20, 0.80), rot = Vector3.new(0.0, 0.0, 0.0) }, ["arm_L"] = { pos = Vector3.new(-4.60, -1.20, 0.80), rot = Vector3.new(0.0, 0.0, 0.0) }, ["forearm_R"] = { pos = Vector3.new(0.00, -10.20, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["forearm_L"] = { pos = Vector3.new(0.00, -10.20, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hand_R"] = { pos = Vector3.new(0.00, -8.60, -1.20), rot = Vector3.new(0.0, 0.0, 0.0) }, ["hand_L"] = { pos = Vector3.new(0.00, -8.60, -1.20), rot = Vector3.new(0.0, 0.0, 0.0) }, ["wing_hub"] = { pos = Vector3.new(0.00, 0.00, 7.00), rot = Vector3.new(0.0, 0.0, 0.0) }, ["wr_top"] = { pos = Vector3.new(0.00, 12.80, -0.30), rot = Vector3.new(0.0, 0.0, 45.0) }, ["wr_center"] = { pos = Vector3.new(0.00, -4.50, 0.20), rot = Vector3.new(0.0, 0.0, 0.0) }, ["wr_R1"] = { pos = Vector3.new(8.20, 6.80, -0.20), rot = Vector3.new(0.0, 0.0, -36.0) }, ["wr_L1"] = { pos = Vector3.new(-8.20, 6.80, -0.20), rot = Vector3.new(0.0, 0.0, 36.0) }, ["wm_R2"] = { pos = Vector3.new(9.20, 1.60, 0.00), rot = Vector3.new(0.0, 0.0, -34.0) }, ["wm_L2"] = { pos = Vector3.new(-9.20, 1.60, 0.00), rot = Vector3.new(0.0, 0.0, 34.0) }, ["wf_R3"] = { pos = Vector3.new(16.40, -3.30, 0.00), rot = Vector3.new(0.0, 0.0, -34.0) }, ["wf_L3"] = { pos = Vector3.new(-16.40, -3.30, 0.00), rot = Vector3.new(0.0, 0.0, 34.0) }, ["wf_R1"] = { pos = Vector3.new(23.60, -8.20, 0.00), rot = Vector3.new(0.0, 0.0, -34.0) }, ["wf_L1"] = { pos = Vector3.new(-23.60, -8.20, 0.00), rot = Vector3.new(0.0, 0.0, 34.0) }, ["wf_R2"] = { pos = Vector3.new(29.40, -13.40, 0.60), rot = Vector3.new(0.0, -10.0, -44.0) }, ["wf_L2"] = { pos = Vector3.new(-29.40, -13.40, 0.60), rot = Vector3.new(0.0, 10.0, 44.0) }, ["wm_R3"] = { pos = Vector3.new(9.40, -7.80, 0.00), rot = Vector3.new(0.0, 0.0, -24.0) }, ["wm_L3"] = { pos = Vector3.new(-9.40, -7.80, 0.00), rot = Vector3.new(0.0, 0.0, 24.0) }, ["wf_R4"] = { pos = Vector3.new(16.80, -11.40, 0.00), rot = Vector3.new(0.0, 0.0, -28.0) }, ["wf_L4"] = { pos = Vector3.new(-16.80, -11.40, 0.00), rot = Vector3.new(0.0, 0.0, 28.0) }, ["wm_R1"] = { pos = Vector3.new(22.80, -15.40, 0.00), rot = Vector3.new(0.0, 0.0, -34.0) }, ["wm_L1"] = { pos = Vector3.new(-22.80, -15.40, 0.00), rot = Vector3.new(0.0, 0.0, 34.0) }, ["wm_R4"] = { pos = Vector3.new(5.80, -14.20, -0.10), rot = Vector3.new(0.0, 0.0, -14.0) }, ["wm_L4"] = { pos = Vector3.new(-5.80, -14.20, -0.10), rot = Vector3.new(0.0, 0.0, 14.0) }, ["wr_R3"] = { pos = Vector3.new(11.60, -23.60, -0.20), rot = Vector3.new(0.0, 0.0, -34.0) }, ["wr_L3"] = { pos = Vector3.new(-11.60, -23.60, -0.20), rot = Vector3.new(0.0, 0.0, 34.0) }, ["wr_R2"] = { pos = Vector3.new(6.80, -21.20, 4.40), rot = Vector3.new(0.0, -62.0, -83.9) }, ["wr_L2"] = { pos = Vector3.new(-6.80, -21.20, 4.40), rot = Vector3.new(0.0, 62.0, 83.9) } }, key = "J", isTransform = true, fly = true, speedMult = 2.35, heightOffset = 0.00, ease = "linear" },
+  { id = "side_kick", label = "Đá ngang [Q]", mode = "oneshot", blendTime = 0.11, duration = 0.56, overrides = { }, key = "Q", combo = { "side_kick_R", "side_kick_L" }, comboWindow = 1.80 },
+  { id = "side_kick_R", label = "Đá phải", mode = "oneshot", blendTime = 0.11, duration = 0.56, overrides = { ["pelvis"] = { addPos = Vector3.new(0.00, 8.20, 0.00), addRot = Vector3.new(0.0, -14.0, 28.0) }, ["torso"] = { addRot = Vector3.new(0.0, 10.0, -5.0) }, ["leg_R"] = { rot = Vector3.new(14.0, 0.0, 86.0) }, ["shin_R"] = { rot = Vector3.new(-5.0, 0.0, 0.0) }, ["leg_L"] = { rot = Vector3.new(-6.0, 0.0, -24.0) }, ["shin_L"] = { rot = Vector3.new(-6.0, 0.0, 0.0) }, ["arm_R"] = { rot = Vector3.new(16.0, 0.0, 80.0) }, ["forearm_R"] = { rot = Vector3.new(12.0, 0.0, 0.0) }, ["arm_L"] = { rot = Vector3.new(-18.0, 0.0, -28.0) } }, hidden = true, lungeSpeed = 38.0, ease = "easeOutBack" },
+  { id = "side_kick_L", label = "Đá trái", mode = "oneshot", blendTime = 0.11, duration = 0.56, overrides = { ["pelvis"] = { addPos = Vector3.new(0.00, 8.20, 0.00), addRot = Vector3.new(0.0, 14.0, -28.0) }, ["torso"] = { addRot = Vector3.new(0.0, -10.0, 5.0) }, ["leg_L"] = { rot = Vector3.new(14.0, 0.0, -86.0) }, ["shin_L"] = { rot = Vector3.new(-5.0, 0.0, 0.0) }, ["leg_R"] = { rot = Vector3.new(-6.0, 0.0, 24.0) }, ["shin_R"] = { rot = Vector3.new(-6.0, 0.0, 0.0) }, ["arm_L"] = { rot = Vector3.new(16.0, 0.0, -80.0) }, ["forearm_L"] = { rot = Vector3.new(12.0, 0.0, 0.0) }, ["arm_R"] = { rot = Vector3.new(-18.0, 0.0, 28.0) } }, hidden = true, lungeSpeed = 38.0, ease = "easeOutBack" },
+  { id = "arm_smash", label = "Đập tay [C]", mode = "oneshot", blendTime = 0.05, duration = 0.66, overrides = { }, key = "C", mouseClick = true, combo = { "arm_smash_R", "arm_smash_L" }, comboWindow = 1.70 },
+  { id = "arm_smash_R", label = "Đập phải", mode = "oneshot", blendTime = 0.05, duration = 0.66, overrides = { }, hidden = true, lungeSpeed = 34.0, ease = "linear" },
+  { id = "arm_smash_L", label = "Đập trái", mode = "oneshot", blendTime = 0.05, duration = 0.66, overrides = { }, hidden = true, lungeSpeed = 34.0, ease = "linear" },
+  { id = "ground_slam", label = "Dậm đất [F]", mode = "oneshot", blendTime = 0.06, duration = 0.86, overrides = { }, key = "F", lungeSpeed = 44.0, ease = "linear" },
+  { id = "spin_cyclone", label = "Xoay lốc [B]", mode = "oneshot", blendTime = 0.04, duration = 0.78, overrides = { }, key = "B", lungeSpeed = 36.0, ease = "linear" },
+  { id = "heavy_stomp", label = "Giậm chân nặng [H]", mode = "oneshot", blendTime = 0.05, duration = 0.68, overrides = { }, key = "H", lungeSpeed = 28.0, ease = "linear" },
+  { id = "rocket_punch", label = "Đấm tên lửa [X]", mode = "oneshot", blendTime = 0.08, duration = 0.42, overrides = { }, key = "X", combo = { "rocket_punch_R", "rocket_punch_L" }, comboWindow = 1.90 },
+  { id = "rocket_punch_R", label = "Đấm phải", mode = "oneshot", blendTime = 0.08, duration = 0.42, overrides = { ["torso"] = { addRot = Vector3.new(0.0, -18.0, 0.0) }, ["arm_L"] = { addRot = Vector3.new(-18.0, 0.0, -14.0) }, ["wing_hub"] = { addRot = Vector3.new(-6.0, 0.0, 0.0) } }, hidden = true, ease = "easeOutQuad", triggerAction = "launch_arm_R", actionDelay = 0.04 },
+  { id = "rocket_punch_L", label = "Đấm trái", mode = "oneshot", blendTime = 0.08, duration = 0.42, overrides = { ["torso"] = { addRot = Vector3.new(0.0, 18.0, 0.0) }, ["arm_R"] = { addRot = Vector3.new(-18.0, 0.0, 14.0) }, ["wing_hub"] = { addRot = Vector3.new(-6.0, 0.0, 0.0) } }, hidden = true, ease = "easeOutQuad", triggerAction = "launch_arm_L", actionDelay = 0.04 },
+  { id = "dismount_hand", label = "Xuống buồng lái", mode = "oneshot", blendTime = 0.06, duration = 1.40, overrides = { }, hidden = true, ease = "linear" },
+  { id = "charge_rush", label = "Húc lao tới [N]", mode = "oneshot", blendTime = 0.10, duration = 0.46, overrides = { ["pelvis"] = { addPos = Vector3.new(0.00, 1.80, 0.00), addRot = Vector3.new(-18.0, 0.0, 0.0) }, ["torso"] = { addRot = Vector3.new(-12.0, 0.0, 0.0) }, ["arm_R"] = { addRot = Vector3.new(52.0, 0.0, 16.0) }, ["arm_L"] = { addRot = Vector3.new(52.0, 0.0, -16.0) }, ["wing_hub"] = { addRot = Vector3.new(-16.0, 0.0, 0.0) } }, key = "N", lungeSpeed = 76.0, ease = "easeOutExpo" },
+},
+  ACTIONS_LIST = {
+  { id = "launch_arm_R", label = "Đấm phải", behavior = "boomerang", speed = 175.0, range = 80.0, radius = 24.0, distance = 16.0, spreadDeg = 36.0, height = 10.0, orbitSpeed = 4.00, duration = 4.00, spinSpeed = 840.0, returnTime = 0.48, hidden = true, homingRate = 10.50, targetBone = "arm_R" },
+  { id = "launch_arm_L", label = "Đấm trái", behavior = "boomerang", speed = 175.0, range = 80.0, radius = 24.0, distance = 16.0, spreadDeg = 36.0, height = 10.0, orbitSpeed = 4.00, duration = 4.00, spinSpeed = -840.0, returnTime = 0.48, hidden = true, homingRate = 10.50, targetBone = "arm_L" },
+},
+  boneMap = {},
+  statesById = {},
+  actionsById = {},
+  boneTiltSigns = {},
+  snakeMinZ = 0,
+},
+    },
+    ["Đền Bay Nhật Bản"] = {
+        Cfg = {
+            MODEL_TITLE = "Đền Bay Nhật Bản",
+            MODE = "vehicle",
+            MOTION = "json",
+            USE_TRAIL = false,
+            lockHeading = false,
+            autoTurnToMove = true,
+            IS_TOUCH_DEVICE = Svc.UserInputService.TouchEnabled,
+            mobilePadEnabled = Svc.UserInputService.TouchEnabled and (not Svc.UserInputService.MouseEnabled),
+            CAM_TOUCH_SENSITIVITY = 0.42,
+            BODY_BOB_AMP = 0.45,
+            BODY_BOB_SPEED = 2.6,
+            REQ_PALLET = 8,
+            REQ_LADDER = 0,
+            REQUIRED_TOYS = { ["ArmChairWhite"] = 2, ["BedFuton"] = 1, ["Boombox"] = 1, ["Campfire"] = 1, ["CupMugWhite"] = 1, ["FoodFrenchFries"] = 1, ["FoodHamburger"] = 1, ["FoodMayonnaise"] = 1, ["FoodPlate"] = 1, ["FoodSodaCan"] = 1, ["JapaneseLantern"] = 4, ["LightLampGray"] = 1, ["NinjaShuriken"] = 2, ["PalletLightBrown"] = 8, ["TableWoodTwoLegs"] = 1, ["TetracubeI"] = 8 },
+            TOTAL = 35,
+            MODEL_CENTER_OFFSET = Vector3.new(0.00, 8.80, 0.00),
+            MODEL_HALF_WIDTH = 12.00,
+            heightOffset = 0.5,
+            moveSpeed = 40,
+            sprintMultiplier = 1.65,
+            turnResponsiveness = 9,
+            turnRateDeg = 160,
+            turretRateDeg = 220,
+            groundFollow = true,
+            BARREL_PIVOT_Y = 8,
+            BARREL_PIVOT_Z = 0,
+            BARREL_MIN = math.rad(-35),
+            BARREL_MAX = math.rad(55),
+            BARREL_RATE = math.rad(180),
+            JUMP_IMPULSE = 54,
+            GRAVITY_ACCEL = 95,
+            FLIGHT_VERT_SPEED = 45,
+            camDist = 62,
+            CAM_SENSITIVITY = 0.30,
+            CAM_KEY_TURN_DEG = 110,
+            CAM_PITCH_MIN = -80,
+            CAM_PITCH_MAX = 80,
+            DEFAULT_FOV = 70,
+            MAX_ACTION_DIST = 95,
+            RENDER_BIND_NAME = "__SkyShrineV2_FreeCam",
+            OWNER_STEP_KEY = "__SkyShrineV2_TBClient",
+            SPAWN_RENDER_NAME = "__SkyShrineV2_STClient",
+            ACTION_NAME = "__SkyShrineV2_Keys",
+            FORMATION_SLOT = 0,
+            FORMATION_COUNT = 1,
+            FORMATION_KEY = "",
+        },
+        layout = {
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(-5.75, 0.06, -6.13), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-5.75, 0.06, -6.13, 0.0, 0.0, 0.0, 0), id = "floor_fl", bone = "base" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(5.75, 0.06, -6.13), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(5.75, 0.06, -6.13, 0.0, 0.0, 0.0, 0), id = "floor_fr", bone = "base" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(-5.75, 0.06, 5.37), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-5.75, 0.06, 5.37, 0.0, 0.0, 0.0, 0), id = "floor_bl", bone = "base" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(5.75, 0.06, 5.37), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(5.75, 0.06, 5.37, 0.0, 0.0, 0.0, 0), id = "floor_br", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(-10.20, 1.62, -10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-10.20, 1.62, -10.20, 0.0, 0.0, 0.0, 0), id = "pil_fl_1", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(-10.20, 8.62, -10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-10.20, 8.62, -10.20, 0.0, 0.0, 0.0, 0), id = "pil_fl_2", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(10.20, 1.62, -10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(10.20, 1.62, -10.20, 0.0, 0.0, 0.0, 0), id = "pil_fr_1", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(10.20, 8.62, -10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(10.20, 8.62, -10.20, 0.0, 0.0, 0.0, 0), id = "pil_fr_2", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(-10.20, 1.62, 10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-10.20, 1.62, 10.20, 0.0, 0.0, 0.0, 0), id = "pil_bl_1", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(-10.20, 8.62, 10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-10.20, 8.62, 10.20, 0.0, 0.0, 0.0, 0), id = "pil_bl_2", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(10.20, 1.62, 10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(10.20, 1.62, 10.20, 0.0, 0.0, 0.0, 0), id = "pil_br_1", bone = "base" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(10.20, 8.62, 10.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(10.20, 8.62, 10.20, 0.0, 0.0, 0.0, 0), id = "pil_br_2", bone = "base" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(-5.50, 16.50, -5.50), rot = Vector3.new(-14.0, 0.0, 14.0), pitchFix = 0, cf = partCF(-5.50, 16.50, -5.50, -14.0, 0.0, 14.0, 0), id = "roof_fl", bone = "roof" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(5.50, 16.50, -5.50), rot = Vector3.new(-14.0, 0.0, -14.0), pitchFix = 0, cf = partCF(5.50, 16.50, -5.50, -14.0, 0.0, -14.0, 0), id = "roof_fr", bone = "roof" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(-5.50, 16.50, 5.50), rot = Vector3.new(14.0, 0.0, 14.0), pitchFix = 0, cf = partCF(-5.50, 16.50, 5.50, 14.0, 0.0, 14.0, 0), id = "roof_bl", bone = "roof" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(5.50, 16.50, 5.50), rot = Vector3.new(14.0, 0.0, -14.0), pitchFix = 0, cf = partCF(5.50, 16.50, 5.50, 14.0, 0.0, -14.0, 0), id = "roof_br", bone = "roof" },
+  { toy = "JapaneseLantern", kind = "hull", pos = Vector3.new(-11.40, 12.61, -11.40), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-11.40, 12.61, -11.40, 0.0, 0.0, 0.0, 0), id = "lan_fl", bone = "lanterns" },
+  { toy = "JapaneseLantern", kind = "hull", pos = Vector3.new(11.40, 12.61, -11.40), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(11.40, 12.61, -11.40, 0.0, 0.0, 0.0, 0), id = "lan_fr", bone = "lanterns" },
+  { toy = "JapaneseLantern", kind = "hull", pos = Vector3.new(-11.40, 12.61, 11.40), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-11.40, 12.61, 11.40, 0.0, 0.0, 0.0, 0), id = "lan_bl", bone = "lanterns" },
+  { toy = "JapaneseLantern", kind = "hull", pos = Vector3.new(11.40, 12.61, 11.40), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(11.40, 12.61, 11.40, 0.0, 0.0, 0.0, 0), id = "lan_br", bone = "lanterns" },
+  { toy = "NinjaShuriken", kind = "hull", pos = Vector3.new(-3.20, 18.20, -10.50), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-3.20, 18.20, -10.50, 90.0, 0.0, 0.0, 0), id = "shuriken_l", bone = "shuriken_l" },
+  { toy = "NinjaShuriken", kind = "hull", pos = Vector3.new(3.20, 18.20, -10.50), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(3.20, 18.20, -10.50, 90.0, 0.0, 0.0, 0), id = "shuriken_r", bone = "shuriken_r" },
+  { toy = "TableWoodTwoLegs", kind = "hull", pos = Vector3.new(0.00, 1.56, 2.75), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 1.56, 2.75, 0.0, 0.0, 0.0, 0), id = "table_main", bone = "base" },
+  { toy = "ArmChairWhite", kind = "hull", pos = Vector3.new(-8.44, 2.50, 2.65), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-8.44, 2.50, 2.65, 0.0, 0.0, 0.0, 0), id = "chair_l", bone = "base" },
+  { toy = "ArmChairWhite", kind = "hull", pos = Vector3.new(8.36, 2.50, 2.65), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(8.36, 2.50, 2.65, 0.0, 0.0, 0.0, 0), id = "chair_r", bone = "base" },
+  { toy = "BedFuton", kind = "hull", pos = Vector3.new(5.56, 1.56, -5.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(5.56, 1.56, -5.50, 0.0, 0.0, 0.0, 0), id = "futon", bone = "base" },
+  { toy = "Boombox", kind = "hull", pos = Vector3.new(-6.00, 1.56, -6.29), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-6.00, 1.56, -6.29, 0.0, 0.0, 0.0, 0), id = "boombox", bone = "base" },
+  { toy = "Campfire", kind = "hull", pos = Vector3.new(0.10, 2.06, -7.68), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.10, 2.06, -7.68, 0.0, 0.0, 0.0, 0), id = "fire", bone = "base" },
+  { toy = "LightLampGray", kind = "hull", pos = Vector3.new(8.60, 1.63, -7.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(8.60, 1.63, -7.50, 0.0, 0.0, 0.0, 0), id = "lamp", bone = "base" },
+  { toy = "FoodPlate", kind = "hull", pos = Vector3.new(-2.80, 4.58, 2.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-2.80, 4.58, 2.50, 0.0, 0.0, 0.0, 0), id = "plate", bone = "base" },
+  { toy = "FoodHamburger", kind = "hull", pos = Vector3.new(-2.80, 4.88, 2.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-2.80, 4.88, 2.50, 0.0, 0.0, 0.0, 0), id = "burger", bone = "base" },
+  { toy = "FoodFrenchFries", kind = "hull", pos = Vector3.new(-0.02, 4.59, 2.48), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-0.02, 4.59, 2.48, 0.0, 0.0, 0.0, 0), id = "fries", bone = "base" },
+  { toy = "FoodSodaCan", kind = "hull", pos = Vector3.new(2.00, 4.65, 2.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(2.00, 4.65, 2.50, 0.0, 0.0, 0.0, 0), id = "soda", bone = "base" },
+  { toy = "FoodMayonnaise", kind = "hull", pos = Vector3.new(3.61, 4.65, 2.54), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(3.61, 4.65, 2.54, 0.0, 0.0, 0.0, 0), id = "mayo", bone = "base" },
+  { toy = "CupMugWhite", kind = "hull", pos = Vector3.new(-4.68, 4.58, 2.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-4.68, 4.58, 2.50, 0.0, 0.0, 0.0, 0), id = "mug", bone = "base" },
+        },
+        BONES = {
+            { id = "base", parent = nil, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "roof", parent = "base", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "lanterns", parent = "base", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "shuriken_l", parent = "roof", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "shuriken_r", parent = "roof", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+        },
+        Data = {
+            IK_LIST = {},
+            STATES_LIST = {
+                { id = "roof_expand", label = "Bung mái đền [Z]", mode = "toggle", blendTime = 0.45, duration = 0.60, key = "Z", isTransform = true, speedMult = 1.35, ease = "easeInOutCubic", overrides = { ["roof"] = { addPos = Vector3.new(0.0, 3.5, 0.0) }, ["lanterns"] = { addPos = Vector3.new(0.0, 2.5, 0.0), addRot = Vector3.new(0.0, 45.0, 0.0) } } },
+                { id = "shrine_fly", label = "Bay lượn trên trời [J]", mode = "toggle", blendTime = 0.55, duration = 0.60, key = "J", isTransform = true, fly = true, speedMult = 2.0, ease = "easeInOutCubic", overrides = { ["base"] = { addPos = Vector3.new(0.0, 3.0, 0.0) }, ["roof"] = { addPos = Vector3.new(0.0, 1.5, 0.0) } } },
+                { id = "lantern_party", label = "Xoay đèn lồng [C]", mode = "toggle", blendTime = 0.35, duration = 0.60, key = "C", overrides = { ["lanterns"] = { addRot = Vector3.new(0.0, 180.0, 10.0) }, ["roof"] = { addRot = Vector3.new(0.0, 0.0, 4.0) } } },
+                { id = "shuriken_slash", label = "Xoay phi tiêu cổng [X]", mode = "oneshot", blendTime = 0.08, duration = 0.65, key = "X", ease = "easeOutBack", overrides = { ["shuriken_l"] = { addPos = Vector3.new(0.0, -2.0, -6.0), addRot = Vector3.new(0.0, 360.0, 0.0) }, ["shuriken_r"] = { addPos = Vector3.new(0.0, -2.0, -6.0), addRot = Vector3.new(0.0, -360.0, 0.0) } } },
+            },
+            ACTIONS_LIST = {
+                { id = "shuriken_throw", label = "Ném phi tiêu boomerang [B]", mode = "oneshot", behavior = "boomerang", targetBone = "shuriken_r", key = "B", speed = 175, range = 115, returnTime = 0.85, homing = true, homingRate = 10, duration = 0.75, spreadDeg = 0, spinSpeed = 900 },
+            },
+            boneMap = {},
+            statesById = {},
+            actionsById = {},
+            boneTiltSigns = {},
+            snakeMinZ = 0,
+        },
+    },
+    ["Pháo Đài Tetracube"] = {
+        Cfg = {
+            MODEL_TITLE = "Pháo Đài Tetracube",
+            MODE = "vehicle",
+            MOTION = "json",
+            USE_TRAIL = false,
+            lockHeading = false,
+            autoTurnToMove = true,
+            IS_TOUCH_DEVICE = Svc.UserInputService.TouchEnabled,
+            mobilePadEnabled = Svc.UserInputService.TouchEnabled and (not Svc.UserInputService.MouseEnabled),
+            CAM_TOUCH_SENSITIVITY = 0.42,
+            BODY_BOB_AMP = 0.45,
+            BODY_BOB_SPEED = 2.6,
+            REQ_PALLET = 1,
+            REQ_LADDER = 0,
+            REQUIRED_TOYS = { ["Airhorn"] = 1, ["BombMissile"] = 2, ["Boombox"] = 1, ["FactoryLight"] = 2, ["FireExtinguisher"] = 1, ["JapaneseLantern"] = 2, ["NinjaShuriken"] = 2, ["PalletLightBrown"] = 1, ["TetracubeI"] = 4, ["TetracubeJ"] = 1, ["TetracubeL"] = 1, ["TetracubeO"] = 4, ["TetracubeS"] = 2, ["TetracubeT"] = 2 },
+            TOTAL = 26,
+            MODEL_CENTER_OFFSET = Vector3.new(0.00, 12.50, 0.00),
+            MODEL_HALF_WIDTH = 9.00,
+            heightOffset = 0.5,
+            moveSpeed = 40,
+            sprintMultiplier = 1.65,
+            turnResponsiveness = 9,
+            turnRateDeg = 160,
+            turretRateDeg = 220,
+            groundFollow = true,
+            BARREL_PIVOT_Y = 8,
+            BARREL_PIVOT_Z = 0,
+            BARREL_MIN = math.rad(-35),
+            BARREL_MAX = math.rad(55),
+            BARREL_RATE = math.rad(180),
+            JUMP_IMPULSE = 54,
+            GRAVITY_ACCEL = 95,
+            FLIGHT_VERT_SPEED = 45,
+            camDist = 60,
+            CAM_SENSITIVITY = 0.30,
+            CAM_KEY_TURN_DEG = 110,
+            CAM_PITCH_MIN = -80,
+            CAM_PITCH_MAX = 80,
+            DEFAULT_FOV = 70,
+            MAX_ACTION_DIST = 95,
+            RENDER_BIND_NAME = "__TetrisMech_FreeCam",
+            OWNER_STEP_KEY = "__TetrisMech_TBClient",
+            SPAWN_RENDER_NAME = "__TetrisMech_STClient",
+            ACTION_NAME = "__TetrisMech_Keys",
+            FORMATION_SLOT = 0,
+            FORMATION_COUNT = 1,
+            FORMATION_KEY = "",
+        },
+        layout = {
+  { toy = "TetracubeL", kind = "hull", pos = Vector3.new(-3.20, 0.12, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-3.20, 0.12, 0.00, 0.0, 0.0, 0.0, 0), id = "leg_l_bot", bone = "leg_l" },
+  { toy = "TetracubeJ", kind = "hull", pos = Vector3.new(3.20, 0.12, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(3.20, 0.12, 0.00, 0.0, 0.0, 0.0, 0), id = "leg_r_bot", bone = "leg_r" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(-3.00, 5.37, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-3.00, 5.37, 0.00, 0.0, 0.0, 0.0, 0), id = "leg_l_top", bone = "leg_l" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(3.00, 5.37, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(3.00, 5.37, 0.00, 0.0, 0.0, 0.0, 0), id = "leg_r_top", bone = "leg_r" },
+  { toy = "TetracubeO", kind = "hull", pos = Vector3.new(-1.75, 12.17, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-1.75, 12.17, 0.00, 0.0, 0.0, 0.0, 0), id = "chest_l", bone = "torso" },
+  { toy = "TetracubeO", kind = "hull", pos = Vector3.new(1.75, 12.17, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(1.75, 12.17, 0.00, 0.0, 0.0, 0.0, 0), id = "chest_r", bone = "torso" },
+  { toy = "TetracubeO", kind = "hull", pos = Vector3.new(-1.75, 15.67, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-1.75, 15.67, 0.00, 0.0, 0.0, 0.0, 0), id = "upper_l", bone = "torso" },
+  { toy = "TetracubeO", kind = "hull", pos = Vector3.new(1.75, 15.67, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(1.75, 15.67, 0.00, 0.0, 0.0, 0.0, 0), id = "upper_r", bone = "torso" },
+  { toy = "TetracubeT", kind = "hull", pos = Vector3.new(-4.80, 17.38, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-4.80, 17.38, 0.00, 0.0, 0.0, 0.0, 0), id = "shoulder_l", bone = "torso" },
+  { toy = "TetracubeT", kind = "hull", pos = Vector3.new(4.80, 17.38, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(4.80, 17.38, 0.00, 0.0, 0.0, 0.0, 0), id = "shoulder_r", bone = "torso" },
+  { toy = "TetracubeS", kind = "hull", pos = Vector3.new(-6.50, 14.88, 2.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-6.50, 14.88, 2.20, 0.0, 0.0, 0.0, 0), id = "wing_l", bone = "wings" },
+  { toy = "TetracubeS", kind = "hull", pos = Vector3.new(6.50, 14.88, 2.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(6.50, 14.88, 2.20, 0.0, 0.0, 0.0, 0), id = "wing_r", bone = "wings" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(-6.80, 10.42, -0.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-6.80, 10.42, -0.50, 0.0, 0.0, 0.0, 0), id = "arm_l", bone = "arm_l" },
+  { toy = "TetracubeI", kind = "hull", pos = Vector3.new(6.80, 10.42, -0.50), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(6.80, 10.42, -0.50, 0.0, 0.0, 0.0, 0), id = "arm_r", bone = "arm_r" },
+  { toy = "NinjaShuriken", kind = "hull", pos = Vector3.new(-6.80, 10.60, -2.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-6.80, 10.60, -2.00, 90.0, 0.0, 0.0, 0), id = "saw_l", bone = "arm_l" },
+  { toy = "NinjaShuriken", kind = "hull", pos = Vector3.new(6.80, 10.60, -2.00), rot = Vector3.new(90.0, 0.0, 0.0), pitchFix = 0, cf = partCF(6.80, 10.60, -2.00, 90.0, 0.0, 0.0, 0), id = "saw_r", bone = "arm_r" },
+  { toy = "Boombox", kind = "hull", pos = Vector3.new(0.00, 19.07, 0.21), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 19.07, 0.21, 0.0, 0.0, 0.0, 0), id = "head_box", bone = "head" },
+  { toy = "JapaneseLantern", kind = "hull", pos = Vector3.new(-1.60, 19.61, -1.80), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-1.60, 19.61, -1.80, 0.0, 0.0, 0.0, 0), id = "eye_l", bone = "head" },
+  { toy = "JapaneseLantern", kind = "hull", pos = Vector3.new(1.60, 19.61, -1.80), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(1.60, 19.61, -1.80, 0.0, 0.0, 0.0, 0), id = "eye_r", bone = "head" },
+  { toy = "Airhorn", kind = "hull", pos = Vector3.new(0.00, 22.09, 0.04), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 22.09, 0.04, 0.0, 0.0, 0.0, 0), id = "horn", bone = "head" },
+  { toy = "BombMissile", kind = "hull", pos = Vector3.new(-5.20, 19.34, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-5.20, 19.34, 0.00, 0.0, 0.0, 0.0, 0), id = "missile_l", bone = "missile_l" },
+  { toy = "BombMissile", kind = "hull", pos = Vector3.new(5.20, 19.34, 0.00), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(5.20, 19.34, 0.00, 0.0, 0.0, 0.0, 0), id = "missile_r", bone = "missile_r" },
+  { toy = "FireExtinguisher", kind = "hull", pos = Vector3.new(0.00, 13.74, 1.41), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 13.74, 1.41, 0.0, 0.0, 0.0, 0), id = "jetpack", bone = "torso" },
+  { toy = "FactoryLight", kind = "hull", pos = Vector3.new(-2.20, 11.30, -1.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(-2.20, 11.30, -1.20, 0.0, 0.0, 0.0, 0), id = "light_l", bone = "torso" },
+  { toy = "FactoryLight", kind = "hull", pos = Vector3.new(2.20, 11.30, -1.20), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(2.20, 11.30, -1.20, 0.0, 0.0, 0.0, 0), id = "light_r", bone = "torso" },
+  { toy = "PalletLightBrown", kind = "hull", pos = Vector3.new(0.00, 10.51, -0.38), rot = Vector3.new(0.0, 0.0, 0.0), pitchFix = 0, cf = partCF(0.00, 10.51, -0.38, 0.0, 0.0, 0.0, 0), id = "belt_plate", bone = "torso" },
+        },
+        BONES = {
+            { id = "torso", parent = nil, pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "head", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "wings", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "leg_l", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "leg_r", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "arm_l", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "arm_r", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "missile_l", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+            { id = "missile_r", parent = "torso", pos = Vector3.new(0.00, 0.00, 0.00), rot = Vector3.new(0.0, 0.0, 0.0) },
+        },
+        Data = {
+            IK_LIST = {},
+            STATES_LIST = {
+                { id = "tetris_fly", label = "Bay phản lực [J]", mode = "toggle", blendTime = 0.50, duration = 0.60, key = "J", isTransform = true, fly = true, speedMult = 2.15, ease = "easeInOutCubic", overrides = { ["wings"] = { addPos = Vector3.new(0.0, 2.0, -1.0), addRot = Vector3.new(-22.0, 0.0, 0.0) }, ["leg_l"] = { addRot = Vector3.new(18.0, 0.0, 0.0) }, ["leg_r"] = { addRot = Vector3.new(18.0, 0.0, 0.0) } } },
+                { id = "wing_flare", label = "Bung cánh Tetracube [Z]", mode = "toggle", blendTime = 0.40, duration = 0.60, key = "Z", isTransform = true, speedMult = 1.4, ease = "easeInOutCubic", overrides = { ["wings"] = { addPos = Vector3.new(0.0, 2.5, 1.5), addRot = Vector3.new(0.0, 0.0, 12.0) }, ["arm_l"] = { addRot = Vector3.new(0.0, 0.0, -18.0) }, ["arm_r"] = { addRot = Vector3.new(0.0, 0.0, 18.0) } } },
+                { id = "twin_slash", label = "Chém phi tiêu kép [X]", mode = "oneshot", blendTime = 0.08, duration = 0.65, key = "X", ease = "easeOutBack", overrides = { ["arm_l"] = { addPos = Vector3.new(0.0, 1.5, -4.5), addRot = Vector3.new(75.0, 0.0, -18.0) }, ["arm_r"] = { addPos = Vector3.new(0.0, 1.5, -4.5), addRot = Vector3.new(75.0, 0.0, 18.0) } } },
+                { id = "heavy_march", label = "Dậm bước nặng [C]", mode = "oneshot", blendTime = 0.12, duration = 0.70, key = "C", ease = "easeOutQuad", overrides = { ["leg_l"] = { addPos = Vector3.new(0.0, 2.2, -2.5), addRot = Vector3.new(28.0, 0.0, 0.0) }, ["torso"] = { addPos = Vector3.new(0.0, -1.6, 0.0) } } },
+            },
+            ACTIONS_LIST = {
+                { id = "fire_missile_r", label = "Phóng tên lửa phải [B]", mode = "oneshot", behavior = "boomerang", targetBone = "missile_r", key = "B", speed = 185, range = 125, returnTime = 0.90, homing = true, homingRate = 12, duration = 0.80, spreadDeg = 0, spinSpeed = 540 },
+                { id = "fire_missile_l", label = "Phóng tên lửa trái [N]", mode = "oneshot", behavior = "boomerang", targetBone = "missile_l", key = "N", speed = 185, range = 125, returnTime = 0.90, homing = true, homingRate = 12, duration = 0.80, spreadDeg = 0, spinSpeed = -540 },
+            },
+            boneMap = {},
+            statesById = {},
+            actionsById = {},
+            boneTiltSigns = {},
+            snakeMinZ = 0,
+        },
+    },
 }
 
 local ACTIVE_MODEL = "Quỷ Có Cánh"
@@ -3111,7 +3698,7 @@ do
             Library.ToggleKeybind = opts.ToggleKeybind
         end
 
-        local targetW, targetH = 710, 466
+        local targetW, targetH = 760, 484
         Library._targetSize = UDim2.new(0, targetW, 0, targetH)
 
         -- Main VisionOS Glass Window
@@ -3423,44 +4010,126 @@ do
             end
         end))
 
-        -- Segmented Pill Tab Bar
-        local tabBar = make("ScrollingFrame", {
-            Name = "TabBar",
-            Size = UDim2.new(1, -28, 0, 42),
-            Position = UDim2.new(0, 14, 0, 64),
+        -- Sidebar kính mờ kiểu iPadOS / VisionOS (có ô tìm kiếm tab trực tiếp)
+        local sidebar = make("Frame", {
+            Name = "Sidebar",
+            Size = UDim2.new(0, 176, 1, -104),
+            Position = UDim2.new(0, 14, 0, 66),
             BackgroundColor3 = Color3.fromRGB(11, 16, 28),
             BackgroundTransparency = 0.24,
-            BorderSizePixel = 0,
-            ScrollBarThickness = 0,
-            ScrollingDirection = Enum.ScrollingDirection.X,
-            AutomaticCanvasSize = Enum.AutomaticSize.X,
-            CanvasSize = UDim2.new(0, 0, 0, 0),
             ZIndex = 12,
         }, main)
-        make("UICorner", { CornerRadius = UDim.new(0, 15) }, tabBar)
-        make("UIStroke", { Color = THEME.border, Transparency = 0.58, Thickness = 1 }, tabBar)
-        make("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            Padding = UDim.new(0, 6),
-        }, tabBar)
-        make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tabBar)
+        make("UICorner", { CornerRadius = UDim.new(0, 16) }, sidebar)
+        make("UIStroke", { Color = THEME.border, Transparency = 0.52, Thickness = 1 }, sidebar)
 
-        -- Page container
+        -- Ô tìm nhanh tab ngay đầu sidebar
+        local tabSearchWrap = make("Frame", {
+            Size = UDim2.new(1, -16, 0, 30),
+            Position = UDim2.new(0, 8, 0, 8),
+            BackgroundColor3 = Color3.fromRGB(7, 11, 20),
+            BackgroundTransparency = 0.15,
+            ZIndex = 13,
+        }, sidebar)
+        make("UICorner", { CornerRadius = UDim.new(0, 10) }, tabSearchWrap)
+        make("UIStroke", { Color = THEME.border, Transparency = 0.55, Thickness = 1 }, tabSearchWrap)
+
+        local tabSearch = make("TextBox", {
+            Size = UDim2.new(1, -16, 1, 0),
+            Position = UDim2.new(0, 8, 0, 0),
+            BackgroundTransparency = 1,
+            PlaceholderText = "🔍 Tìm tab...",
+            PlaceholderColor3 = Color3.fromRGB(148, 163, 184),
+            Text = "",
+            ClearTextOnFocus = false,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 11,
+            TextColor3 = THEME.text,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            ZIndex = 14,
+        }, tabSearchWrap)
+
+        local tabBar = make("ScrollingFrame", {
+            Name = "TabBar",
+            Size = UDim2.new(1, -12, 1, -50),
+            Position = UDim2.new(0, 6, 0, 44),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            ScrollBarThickness = 2,
+            ScrollBarImageColor3 = THEME.accent,
+            ScrollBarImageTransparency = 0.5,
+            ScrollingDirection = Enum.ScrollingDirection.Y,
+            AutomaticCanvasSize = Enum.AutomaticSize.Y,
+            CanvasSize = UDim2.new(0, 0, 0, 0),
+            ZIndex = 12,
+        }, sidebar)
+        make("UIListLayout", {
+            FillDirection = Enum.FillDirection.Vertical,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            Padding = UDim.new(0, 4),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        }, tabBar)
+        make("UIPadding", { PaddingTop = UDim.new(0, 2), PaddingBottom = UDim.new(0, 4), PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 4) }, tabBar)
+
+        -- Page container bên phải sidebar
         local pageArea = make("Frame", {
             Name = "PageArea",
-            Size = UDim2.new(1, -28, 1, -126),
-            Position = UDim2.new(0, 14, 0, 114),
+            Size = UDim2.new(1, -214, 1, -104),
+            Position = UDim2.new(0, 200, 0, 66),
             BackgroundTransparency = 1,
             ClipsDescendants = true,
             ZIndex = 11,
         }, main)
+
+        -- Thanh trạng thái footer mảnh dưới cùng của menu
+        local footer = make("Frame", {
+            Name = "FooterBar",
+            Size = UDim2.new(1, -28, 0, 24),
+            Position = UDim2.new(0, 14, 1, -30),
+            BackgroundColor3 = Color3.fromRGB(11, 16, 28),
+            BackgroundTransparency = 0.35,
+            ZIndex = 12,
+        }, main)
+        make("UICorner", { CornerRadius = UDim.new(1, 0) }, footer)
+        make("UIStroke", { Color = THEME.border, Transparency = 0.65, Thickness = 1 }, footer)
+
+        local footerLeft = make("TextLabel", {
+            Size = UDim2.new(0.62, 0, 1, 0),
+            Position = UDim2.new(0, 12, 0, 0),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 10,
+            TextColor3 = THEME.textMuted,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+            Text = "G: Vòng tròn Emote  •  RightShift: Ẩn/Hiện menu",
+            ZIndex = 13,
+        }, footer)
+
+        local footerRight = make("TextLabel", {
+            Size = UDim2.new(0.35, 0, 1, 0),
+            Position = UDim2.new(1, -12, 0, 0),
+            AnchorPoint = Vector2.new(1, 0),
+            BackgroundTransparency = 1,
+            Font = Enum.Font.GothamBold,
+            TextSize = 10,
+            TextColor3 = THEME.success,
+            TextXAlignment = Enum.TextXAlignment.Right,
+            Text = "● BÉOGLASS OS READY",
+            ZIndex = 13,
+        }, footer)
 
         local windowObj = {
             MainFrame = main,
             _tabs = {},
             _activeTab = nil,
         }
+
+        tabSearch:GetPropertyChangedSignal("Text"):Connect(function()
+            local q = string.lower(tabSearch.Text or "")
+            for _, td in ipairs(windowObj._tabs) do
+                td.btn.Visible = (q == "") or (string.find(string.lower(td.label), q, 1, true) ~= nil)
+            end
+        end)
 
         local function selectTab(tabData)
             if windowObj._activeTab == tabData then return end
@@ -3469,18 +4138,22 @@ do
                 if isActive then
                     td.page.Visible = true
                     td.page.Position = UDim2.new(0, 0, 0, 12)
-                    tween(td.page, 0.26, { Position = UDim2.new(0, 0, 0, 0) }, Enum.EasingStyle.Quart)
+                    tween(td.page, 0.24, { Position = UDim2.new(0, 0, 0, 0) }, Enum.EasingStyle.Quart)
                 else
                     td.page.Visible = false
                 end
-                tween(td.btn, 0.22, {
+                tween(td.btn, 0.18, {
                     BackgroundColor3 = isActive and THEME.accent or Color3.fromRGB(0, 0, 0),
-                    BackgroundTransparency = isActive and 0.04 or 1,
+                    BackgroundTransparency = isActive and 0.10 or 1,
                     TextColor3 = isActive and Color3.fromRGB(6, 10, 18) or THEME.textMuted,
-                }, Enum.EasingStyle.Back)
+                }, Enum.EasingStyle.Quart)
                 td.grad.Enabled = isActive
+                if td.ind then
+                    tween(td.ind, 0.2, { BackgroundTransparency = isActive and 0 or 1, Size = isActive and UDim2.new(0, 3, 0, 18) or UDim2.new(0, 3, 0, 6) })
+                end
             end
             windowObj._activeTab = tabData
+            footerLeft.Text = "Đang xem: " .. tabData.label .. "  •  G: Emote  •  RightShift: Menu"
             if windowObj._ready then
                 islandTitle.Text = stripRich(opts.Title or "BÉO HUB") .. "  •  " .. tabData.label
                 pulseIsland()
@@ -3490,13 +4163,15 @@ do
         function windowObj:AddTab(name, _icon, _desc)
             local cleanName = stripRich(name)
             local btn = make("TextButton", {
-                Size = UDim2.new(0, math.max(92, #cleanName * 8 + 26), 0, 30),
+                Size = UDim2.new(1, 0, 0, 32),
                 BackgroundColor3 = Color3.fromRGB(0, 0, 0),
                 BackgroundTransparency = 1,
-                Text = cleanName,
+                Text = "   " .. cleanName,
                 Font = Enum.Font.GothamSemibold,
-                TextSize = 12,
+                TextSize = 11,
                 TextColor3 = THEME.textMuted,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
                 AutoButtonColor = false,
                 ZIndex = 13,
             }, tabBar)
@@ -3508,6 +4183,15 @@ do
                     ColorSequenceKeypoint.new(1, Color3.fromRGB(196, 181, 253)),
                 }),
             }, btn)
+            local ind = make("Frame", {
+                Size = UDim2.new(0, 3, 0, 6),
+                Position = UDim2.new(0, 4, 0.5, 0),
+                AnchorPoint = Vector2.new(0, 0.5),
+                BackgroundColor3 = Color3.fromRGB(6, 10, 18),
+                BackgroundTransparency = 1,
+                ZIndex = 14,
+            }, btn)
+            make("UICorner", { CornerRadius = UDim.new(1, 0) }, ind)
 
             local page = make("Frame", {
                 Size = UDim2.new(1, 0, 1, 0),
@@ -3544,7 +4228,7 @@ do
             }, page)
             make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, rightCol)
 
-            local tabData = { btn = btn, page = page, grad = grad, label = cleanName }
+            local tabData = { btn = btn, page = page, grad = grad, ind = ind, label = cleanName }
             table.insert(windowObj._tabs, tabData)
             btn.MouseButton1Click:Connect(function() selectTab(tabData) end)
             if #windowObj._tabs == 1 then selectTab(tabData) end
@@ -10103,6 +10787,10 @@ local okUI, errUI = xpcall(function()
         { name = "TetraDrone", icon = "cpu", description = "Drone đầu robot TetracubeI với 4 cánh X-Wing biến hình." },
         { name = "Tentacle Morphs", icon = "sparkles", description = "5 xúc tu khổng lồ đa dạng biến hình (Halo, Lốc xoáy, Nhện, Cánh, Rồng)." },
         { name = "Meteor Strike", icon = "flame", description = "Triệu hồi thiên thạch khổng lồ rơi từ trên cao và nổ tung mảnh vỡ." },
+        { name = "Nhện Cầu", icon = "bug", description = "Nhện 4 chân 50 món: biến hình quả cầu lăn siêu tốc, uốn lượn, tóm ném và bắn chân boomerang." },
+        { name = "Robot Pallet", icon = "bot", description = "Robot khổng lồ 85 món: bung cánh, bay phản lực, đá ngang, đập tay, dậm đất, xoay lốc và đấm tên lửa." },
+        { name = "Đền Bay Nhật Bản", icon = "sparkles", description = "Đền bay 35 món CHUẨN số đo stud thật: sàn Pallet 2×2, cột TetracubeI, bàn tiệc đủ món, giường Futon, Boombox & phi tiêu." },
+        { name = "Pháo Đài Tetracube", icon = "cpu", description = "Mech 26 món từ trọn bộ Tetracube (I/O/T/J/L/S), đầu Boombox, balô FireExtinguisher, 2 tên lửa phóng & phi tiêu." },
     }
     local okDanceUI, errDanceUI = pcall(JSONDance.BuildTab, Window)
     if not okDanceUI then
@@ -10122,21 +10810,29 @@ local okUI, errUI = xpcall(function()
 
         local stateGroup = modelTab:AddLeftGroupbox("Động tác đặc biệt", "sparkles")
         for _, stateInfo in ipairs(ModelDefs[modelName].Data.STATES_LIST) do
-            local stateId, stateLabel = stateInfo.id, stateInfo.label
-            stateGroup:AddButton({
-                Text = stateLabel,
-                Tooltip = "Chuyển sang mô hình này nếu cần, sau đó kích hoạt động tác.",
-                Func = function()
-                    if ACTIVE_MODEL ~= modelName then switchModel(modelName) end
-                    NetOps.triggerState(stateId)
-                end,
-            })
+            if not stateInfo.hidden then
+                local stateId, stateLabel = stateInfo.id, stateInfo.label
+                stateGroup:AddButton({
+                    Text = stateLabel,
+                    Tooltip = "Chuyển sang mô hình này nếu cần, sau đó kích hoạt động tác.",
+                    Func = function()
+                        if ACTIVE_MODEL ~= modelName then switchModel(modelName) end
+                        NetOps.triggerState(stateId)
+                    end,
+                })
+            end
         end
 
+        local visibleActions = {}
         local actionList = ModelDefs[modelName].Data.ACTIONS_LIST
-        if actionList and #actionList > 0 then
-            local actionGroup = modelTab:AddRightGroupbox("Thao tác", "zap")
+        if actionList then
             for _, actionInfo in ipairs(actionList) do
+                if not actionInfo.hidden then table.insert(visibleActions, actionInfo) end
+            end
+        end
+        if #visibleActions > 0 then
+            local actionGroup = modelTab:AddRightGroupbox("Thao tác", "zap")
+            for _, actionInfo in ipairs(visibleActions) do
                 local actionId, actionLabel = actionInfo.id, actionInfo.label
                 actionGroup:AddButton({
                     Text = actionLabel,
@@ -10150,7 +10846,7 @@ local okUI, errUI = xpcall(function()
     end
 
     local mainGroup = Tab:AddLeftGroupbox("Điều khiển mô hình", "tornado")
-    local modelChoices = { "Quỷ Có Cánh", "Siêu Xe", "Lamborghini Aventador", "Formula 1", "Cybertruck", "Bugatti Chiron", "Batmobile Tumbler", "Siêu Xe Bay", "Đôi Bàn Tay Khổng Lồ", "Đĩa Bay Vỏ Sò", "Nhện Bọc Giáp", "Rết Khổng Lồ", "Monster Truck", "TetraDrone", "Tentacle Morphs", "Meteor Strike" }
+    local modelChoices = { "Quỷ Có Cánh", "Siêu Xe", "Lamborghini Aventador", "Formula 1", "Cybertruck", "Bugatti Chiron", "Batmobile Tumbler", "Siêu Xe Bay", "Đôi Bàn Tay Khổng Lồ", "Đĩa Bay Vỏ Sò", "Nhện Bọc Giáp", "Rết Khổng Lồ", "Monster Truck", "TetraDrone", "Tentacle Morphs", "Meteor Strike", "Nhện Cầu", "Robot Pallet", "Đền Bay Nhật Bản", "Pháo Đài Tetracube" }
     mainGroup:AddDropdown("ModelSelectDropdown", {
         Values = modelChoices,
         Default = table.find(modelChoices, ACTIVE_MODEL) or 1,
