@@ -6418,8 +6418,8 @@ function NetOps.SpawnToy(toyName, targetCF, priority, reserveAura)
         return nil
     end
 
-    local baseCF = inOtherPlot and CFrame.new(0, 25, 0) or (hrp.CFrame + Vector3.new(0, 15, 0))
-    local spawnCF = CFrame.new((targetCF or baseCF).Position) + Vector3.new(0, 0, 20)
+    local baseCF = inOtherPlot and CFrame.new(0, 25, 0) or (hrp.CFrame * CFrame.new(0, 4, -5))
+    local spawnCF = targetCF and (CFrame.new(targetCF.Position) + Vector3.new(0, 2, 0)) or baseCF
     local rotPart = Svc.Workspace:FindFirstChild("RotateOrientPart")
     local rotVec = rotPart and rotPart.Rotation or MC.V3_ZERO
     local invFolder = NetOps.getMyInventory()
@@ -7147,55 +7147,47 @@ function NetOps.spawnMissingToysAsync()
     if St.spawningMissing or St.unloaded or not St.active then return end
     St.spawningMissing = true
     task.spawn(function()
+        -- Nhặt toàn bộ đồ đang có sẵn trên map/túi 1 lần trước khi spawn mới
+        pcall(NetOps.grabAllAvailableToys)
         local failByToy = {}
-        local spawnedNotAttached = {}
+        local skipUntil = {}
         while not St.unloaded and St.active do
             local _, _, _, filledByName = NetOps.getFilledCounts()
             local targetName = nil
+            local now = tick()
             for tName, reqCnt in pairs(Cfg.REQUIRED_TOYS) do
-                if (filledByName[tName] or 0) < reqCnt and (failByToy[tName] or 0) < 3 then
+                if (filledByName[tName] or 0) < reqCnt and (failByToy[tName] or 0) < 4 and now >= (skipUntil[tName] or 0) then
                     targetName = tName
                     break
                 end
             end
             if not targetName then break end
-            -- Thử nhặt đồ đã có sẵn trước khi spawn mới (tránh spawn trùng vô tận)
-            pcall(NetOps.grabAllAvailableToys)
-            local _, _, _, afterGrab = NetOps.getFilledCounts()
-            if (afterGrab[targetName] or 0) >= (Cfg.REQUIRED_TOYS[targetName] or 1) then
-                failByToy[targetName] = 0
-                task.wait()
-            else
-                local spawned = NetOps.SpawnToy(targetName, nil, 1)
-                if spawned and spawned.Parent then
-                    task.wait(0.12)
+
+            local spawned = NetOps.SpawnToy(targetName, nil, 1)
+            if spawned and spawned.Parent then
+                local attached = false
+                -- Thử gắn chính món VỪA SPAWN tới 5 lần (không spawn con mới gây lặp!)
+                for attempt = 1, 5 do
+                    if St.unloaded or not St.active or not spawned.Parent then break end
                     while not St.unloaded and St.active and ToyRuntime.States.Owning do task.wait() end
-                    local attached = false
-                    if not St.unloaded and St.active and spawned.Parent then
-                        attached = RigAssemble.AttachModel(spawned, true, 0.65)
-                        if not attached then
-                            task.wait(0.15)
-                            attached = RigAssemble.AttachModel(spawned, true, 0.65)
-                        end
+                    attached = RigAssemble.AttachModel(spawned, true, 0.85)
+                    if attached or RigAssemble.SlotMap[spawned] then
+                        attached = true
+                        break
                     end
-                    if attached then
-                        failByToy[targetName] = 0
-                    else
-                        failByToy[targetName] = (failByToy[targetName] or 0) + 1
-                        spawnedNotAttached[targetName] = true
-                        if failByToy[targetName] >= 3 then
-                            pcall(function()
-                                UI:Notify("Béo Hub", "Không gắn được: " .. targetName .. " (đã bỏ qua để tránh spawn lặp)", 3)
-                            end)
-                        end
-                        task.wait(0.25)
-                    end
+                    task.wait(0.16)
+                end
+                if attached then
+                    failByToy[targetName] = 0
                 else
                     failByToy[targetName] = (failByToy[targetName] or 0) + 1
-                    task.wait(0.25)
+                    skipUntil[targetName] = tick() + 1.0
                 end
-                task.wait()
+            else
+                failByToy[targetName] = (failByToy[targetName] or 0) + 1
+                skipUntil[targetName] = tick() + 0.5
             end
+            task.wait(0.08)
         end
         St.spawningMissing = false
     end)
@@ -10767,8 +10759,10 @@ MissileRack = {
     enabled = false,
     autoHunt = false,
     selectedName = nil,
-    speed = 160,
+    speed = 140,
+    returnSpeed = 24,
     hitRadius = 6,
+    maintainTimer = 0,
     staggerDelay = 0.18,
     maxFlightTime = 12,
     autoCooldown = 1.2,
@@ -10894,7 +10888,11 @@ end
 local function mrAttachMissile(model, root, slotIdx)
     pcall(function() RigAssemble.SetCollisions(model, false) end)
     pcall(function() RigAssemble.ClearMovers(model) end)
-    pcall(function() NetOps.ClaimOwner(root, 0.45) end)
+    for _ = 1, 3 do
+        if NetOps.IsPartOwner(root) then break end
+        pcall(function() NetOps.ClaimOwner(root, 0.75) end)
+        task.wait(0.08)
+    end
     local att = Instance.new("Attachment")
     att.Name = "__BeoMR_Att"
     att.Parent = root
@@ -10904,8 +10902,8 @@ local function mrAttachMissile(model, root, slotIdx)
     ap.Mode = Enum.PositionAlignmentMode.OneAttachment
     ap.Attachment0 = att
     ap.MaxForce = math.huge
-    ap.MaxVelocity = math.huge
-    ap.Responsiveness = 95
+    ap.MaxVelocity = 38
+    ap.Responsiveness = 50
     ap.RigidityEnabled = false
     ap.Position = root.Position
     ap.Parent = root
@@ -10942,6 +10940,13 @@ local function mrStep(dt)
     if not myRoot then return end
     local myCF = myRoot.CFrame
 
+    MissileRack.maintainTimer = (MissileRack.maintainTimer or 0) + dt
+    local doMaintain = false
+    if MissileRack.maintainTimer >= 0.35 then
+        MissileRack.maintainTimer = 0
+        doMaintain = true
+    end
+
     -- Prune destroyed missiles
     local validCount = 0
     local allOnRack = true
@@ -10954,7 +10959,16 @@ local function mrStep(dt)
             -- Trừ độ lệch centerOffset.y = 3.26 của BombMissile để tâm hình nằm gọn sau lưng
             local rackWorldPos = (rackCF * CFrame.new(0, -1.2, 0)).Position
 
+            if doMaintain then
+                pcall(function() RigAssemble.SetCollisions(e.model, false) end)
+                if not NetOps.IsPartOwner(e.root) and not ToyRuntime.States.Owning then
+                    task.spawn(function() pcall(NetOps.ClaimOwner, e.root, 0.45) end)
+                end
+            end
+
             if e.mode == "rack" then
+                e.ap.MaxVelocity = 45
+                e.ap.Responsiveness = 55
                 e.pos = rackWorldPos
                 e.ap.Position = rackWorldPos
                 e.ao.CFrame = rackCF
@@ -10986,6 +11000,8 @@ local function mrStep(dt)
                             local turnAlpha = math.clamp(dt * 9.5, 0, 1)
                             local newDir = curDir:Lerp(desiredDir, turnAlpha)
                             if newDir.Magnitude > 1e-4 then newDir = newDir.Unit else newDir = desiredDir end
+                            e.ap.MaxVelocity = math.max(60, curSpd * 1.25)
+                            e.ap.Responsiveness = 85
                             e.vel = newDir * curSpd
                             e.pos = e.pos + e.vel * dt
                             e.ap.Position = e.pos
@@ -10998,16 +11014,22 @@ local function mrStep(dt)
                 allOnRack = false
                 local toRack = rackWorldPos - e.pos
                 local dist = toRack.Magnitude
-                if dist <= 3.5 then
+                if dist <= 2.4 then
                     e.mode = "rack"
                     e.flightTime = 0
                     e.vel = Vector3.zero
+                    e.ap.MaxVelocity = 35
+                    e.ap.Responsiveness = 45
                     e.pos = rackWorldPos
                     e.ap.Position = rackWorldPos
                     e.ao.CFrame = rackCF
                 else
                     local dir = toRack.Unit
-                    local retSpd = math.max(MissileRack.speed * 1.15, 110)
+                    -- Bay về CHẬM và giảm tốc dần khi lại gần lưng để không bị nổ!
+                    local baseRet = math.max(10, MissileRack.returnSpeed or 24)
+                    local retSpd = (dist < 14) and math.max(10, baseRet * (dist / 14)) or baseRet
+                    e.ap.MaxVelocity = retSpd + 4
+                    e.ap.Responsiveness = 32
                     e.pos = e.pos + dir * retSpd * dt
                     e.ap.Position = e.pos
                     e.ao.CFrame = CFrame.lookAt(e.pos, e.pos + dir) * CFrame.Angles(-math.pi / 2, 0, 0)
@@ -11173,7 +11195,7 @@ function MissileRack.Cleanup()
 end
 
 function MissileRack.BuildTab(window)
-    local mrTab = window:AddTab("<b>Bộ Phóng Tên Lửa</b>", "crosshair", "3 tên lửa gắn sau lưng, tự dò cả server & chọn người truy đuổi")
+    local mrTab = window:AddTab("<b>🚀 Tên Lửa (3)</b>", "crosshair", "3 tên lửa gắn sau lưng, tự dò cả server & chọn người truy đuổi")
     local gMain = mrTab:AddLeftGroupbox("Cụm 3 tên lửa sau lưng", "zap")
     MissileRack.statusLabel = gMain:AddLabel("Tên lửa: 0/3 | Chưa gắn", false)
     gMain:AddButton({
@@ -11234,12 +11256,20 @@ function MissileRack.BuildTab(window)
 
     local gCfg = mrTab:AddLeftGroupbox("Thông số bay", "sliders")
     gCfg:AddSlider("MRSpeedSlider", {
-        Text = "Tốc độ tên lửa",
+        Text = "Tốc độ phóng truy đuổi",
         Default = MissileRack.speed,
-        Min = 60,
-        Max = 320,
+        Min = 50,
+        Max = 300,
         Rounding = 0,
-        Callback = function(v) MissileRack.speed = tonumber(v) or 160 end,
+        Callback = function(v) MissileRack.speed = tonumber(v) or 140 end,
+    })
+    gCfg:AddSlider("MRReturnSpeedSlider", {
+        Text = "Tốc độ bay về lắp lại (chậm để không nổ)",
+        Default = MissileRack.returnSpeed,
+        Min = 10,
+        Max = 60,
+        Rounding = 0,
+        Callback = function(v) MissileRack.returnSpeed = tonumber(v) or 24 end,
     })
     gCfg:AddSlider("MRRadiusSlider", {
         Text = "Bán kính chạm / quay về",
